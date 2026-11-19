@@ -1,0 +1,61 @@
+import 'package:flutter_player/entities/banded_entity.dart';
+
+class Program(
+  super.uid,
+  super.status, {
+  var String? shortCode,
+  var String? urlStub,
+  var String? klass,
+  var bool displayHost = true,
+  var int priority = 100,
+  var int duration = 0,
+}) extends BrandedEntity {
+
+  factory Program.fromJson(Map<String, Object?> json) {
+    var uid = json['uid'] as String?;
+    var status = json['status'] as int?;
+
+    if (uid != null) {
+      var item = Program(uid, status);
+      return item.loadFromJson(json);
+    }
+    throw FormatException('Unable to parse Program');
+  }
+
+  @override
+  Program loadFromJson(Map<String, Object?> json) {
+    urlStub = json['url_stub'] as String?;
+    shortCode = json['short_code'] as String?;
+    klass = json['klass'] as String?;
+
+    // Properties with defaults
+    var displayHost = json['display_host'] as bool?;
+    if (displayHost != null) {
+      displayHost = displayHost;
+    }
+    var priority = json['priority'] as int?;
+    if (priority != null) {
+      priority = priority;
+    }
+    var duration = json['duration'] as int?;
+    if (duration != null) {
+      duration = duration;
+    }
+
+    // Add Brandable fields
+    addBrandingFromJson(json);
+
+    return this;
+  }
+
+  /// Parses and returns the list of programs from the JSON Hash
+  static List<Program> addListFromJson(List<dynamic>? rawList) {
+    List<Program> items = [];
+    if (rawList != null && rawList.isNotEmpty) {
+      for (var rp in rawList) {
+        items.add(Program.fromJson(rp));
+      }
+    }
+    return (items);
+  }
+}

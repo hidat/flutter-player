@@ -1,0 +1,49 @@
+import 'banded_entity.dart';
+
+class Host(
+  super.uid,
+  super.status, {
+  var String? airName,
+  var int priority = 100,
+  var int duration = 0,
+}) extends BrandedEntity {
+  factory Host.fromJson(Map<String, Object?> json) {
+    var uid = json['uid'] as String?;
+    var status = json['status'] as int?;
+
+    if (uid != null) {
+      var item = Host(uid, status);
+      return item.loadFromJson(json);
+    }
+    throw FormatException('Unable to parse Mix');
+  }
+
+  @override
+  Host loadFromJson(Map<String, Object?> json) {
+      airName = json['air_name'] as String?;
+
+      // Properties with defaults
+      var priority = json['priority'] as int?;
+      var duration = json['duration'] as int?;
+      if (priority != null) {
+        priority = priority;
+      }
+      if (duration != null) {
+        duration = duration;
+      }
+
+      addBrandingFromJson(json);
+      return this;
+  }
+
+  /// Parses and returns the list of hosts from the JSON Hash
+  static List<Host> addListFromJson(List<dynamic>? rawList) {
+    List<Host> items = [];
+    if (rawList != null && rawList.isNotEmpty) {
+      for (var rp in rawList) {
+        items.add(Host.fromJson(rp));
+      }
+    }
+    return (items);
+  }
+}

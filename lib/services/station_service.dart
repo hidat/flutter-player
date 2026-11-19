@@ -1,0 +1,98 @@
+import 'package:flutter_player/entities/station.dart';
+import 'package:flutter_player/resources/station_manager.dart';
+import 'package:flutter_player/services/splixer_config.dart';
+
+import '../entities/host.dart';
+import '../entities/mix.dart';
+import '../entities/program.dart';
+
+/// Station Singleton Service
+///
+/// This service should be instantiated and loaded as part of program start up.
+/// It provides all the default information for the station the app is for,
+/// and is used to access/search the details for the different programs, shows,
+/// and selectable mixes/content that are supported for the app.
+class StationService {
+  StationService._internal();
+
+  var _isLoaded = false;
+  var _isLoading = false;
+  final _stationId = SplixerConfig().stationId;
+  final _stationManager = StationManager(
+    SplixerConfig().api,
+    SplixerConfig().stationId,
+  );
+  Station? _station;
+  List<Host>? _hosts;
+  List<Program>? _defaultPrograms;
+  List<Mix>? _defaultMixes;
+  List<Mix>? _recentMixes;
+  List<Mix>? _featuredMixes;
+  List<Mix>? _genres;
+
+  // Singleton Factory
+  static final StationService _instance = StationService._internal();
+  factory StationService() {
+    return _instance;
+  }
+
+  /********* Safe Getters *****************************************************/
+
+  /// Safe StationId, will throw if the station hasn't been loaded already
+  String get stationId {
+    if (_isLoaded) {
+      return _stationId;
+    }
+    throw StateError('Station service access before initialization');
+  }
+
+  List<Host> get hosts {
+    return _hosts ?? [];
+  }
+
+  List<Program> get defaultPrograms {
+    return _defaultPrograms ?? [];
+}
+
+  List<Mix> get defaultMixes {
+    return _defaultMixes ?? [];
+  }
+
+  List<Mix> get recentMixes {
+    return _recentMixes ?? [];
+  }
+  List<Mix> get featuredMixes {
+    return _featuredMixes ?? [];
+  }
+
+  List<Mix> get genres {
+    return _genres ?? [];
+  }
+
+  String get name {
+    return _station?.name ?? 'Not loaded!';
+  }
+
+  String? get tagLine {
+    return _station?.tagLine;
+  }
+
+  Future<void> load() async {
+    if (! (_isLoaded || _isLoading)) {
+      _isLoading = true;
+      final station = await _stationManager.loadStation();
+      if (station != null) {
+        _station = station;
+        _hosts = station.hosts;
+        _defaultPrograms = station.programs;
+        _defaultMixes = station.mixes;
+        _featuredMixes = station.featuredMixes;
+        _genres = station.genres;
+        _isLoaded = true;
+        _isLoading = false;
+      }
+    }
+  }
+
+
+}
