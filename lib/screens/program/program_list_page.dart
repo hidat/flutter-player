@@ -15,6 +15,7 @@ class const ProgramListPage(
           CupertinoSliverNavigationBar(largeTitle: Text(title)),
           //SliverList.list(children: _buildListItems()),
           SliverList.separated(
+            itemCount: items.length,
             itemBuilder: (BuildContext context, int index) {
               var item = items[index];
               return CupertinoListTile(
@@ -31,10 +32,10 @@ class const ProgramListPage(
               );
             },
             separatorBuilder: (BuildContext context, int index) {
-              return SizedBox(
-                height: 1.0,
-                width: double.infinity,
-                child: ColoredBox(color: Color(0xFF000000)),
+              return Container(
+                height: 0.5, // Hairline thickness typical on iOS
+                margin: const EdgeInsetsDirectional.only(start: 20.0, end: 10.0),
+                color: CupertinoColors.separator.resolveFrom(context),
               );
             },
           ),
