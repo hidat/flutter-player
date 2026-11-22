@@ -1,0 +1,130 @@
+import 'package:flutter/cupertino.dart';
+import 'package:flutter_player/screens/program/program_list_page.dart';
+import 'package:flutter_player/services/station_service.dart';
+
+class StationLibraryPage extends StatelessWidget {
+  StationLibraryPage({super.key});
+
+  final StationService station = StationService();
+
+  @override
+  Widget build(BuildContext context) {
+    return _ContentCategoriesView(
+      selectedBrowserPage: '',
+      onCategorySelected: (browserPage) => {
+        if (browserPage == 'programs')
+          {
+            Navigator.of(context).push(
+              CupertinoPageRoute(
+                title: 'Broadcast Programs',
+                builder: (context) => ProgramListPage(
+                  station.defaultPrograms,
+                  title: 'Broadcast Programs',
+                ),
+              ),
+            ),
+          }
+        else
+          {
+            print(browserPage), // navigate to category page....
+          },
+      },
+    );
+  }
+}
+
+class _ContentCategoriesView extends StatelessWidget {
+  _ContentCategoriesView({
+    super.key,
+    required this.onCategorySelected,
+    this.selectedBrowserPage,
+  });
+
+  final String? selectedBrowserPage; // use for split wide pages
+  final Function(String) onCategorySelected;
+  final StationService station = StationService();
+
+  @override
+  Widget build(BuildContext context) {
+    return CupertinoPageScaffold(
+      backgroundColor: CupertinoColors.extraLightBackgroundGray,
+      child: CustomScrollView(
+        slivers: [
+          //const CupertinoSliverNavigationBar(largeTitle: Text('Library')),
+          SliverFillRemaining(
+            child: CupertinoListSection.insetGrouped(
+              header: const Text('Library'),
+              children: [
+                CupertinoListTile(
+                  leading: Icon(
+                    CupertinoIcons.music_albums,
+                    weight: 900,
+                    size: 24,
+                  ),
+                  title: Text('Shows'),
+                  trailing: _buildTrailing(
+                    station.defaultPrograms.length,
+                    context,
+                  ),
+                  onTap: () => onCategorySelected('programs'),
+                ),
+                CupertinoListTile(
+                  leading: Icon(CupertinoIcons.person, weight: 900, size: 24),
+                  title: Text('Hosts'),
+                  trailing: _buildTrailing(station.hosts.length, context),
+                  onTap: () => onCategorySelected('hosts'),
+                ),
+                CupertinoListTile(
+                  leading: Icon(
+                    CupertinoIcons.music_note_list,
+                    weight: 900,
+                    size: 24,
+                  ),
+                  title: Text('Genres'),
+                  trailing: _buildTrailing(station.genres.length, context),
+                  onTap: () => onCategorySelected('genres'),
+                ),
+                CupertinoListTile(
+                  leading: Icon(CupertinoIcons.tag, weight: 900, size: 24),
+                  title: Text('Curated Mixes'),
+                  trailing: _buildTrailing(
+                    station.curatedMixes.length,
+                    context,
+                  ),
+                  onTap: () => onCategorySelected('curated'),
+                ),
+                CupertinoListTile(
+                  leading: Icon(
+                    CupertinoIcons.calendar_today,
+                    weight: 900,
+                    size: 24,
+                  ),
+                  title: Text('Recents'),
+                  trailing: _buildTrailing(station.recentMixes.length, context),
+                  onTap: () => onCategorySelected('recents'),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTrailing(int count, BuildContext context) {
+    final TextStyle style = CupertinoTheme.of(context).textTheme.textStyle
+        .copyWith(color: CupertinoColors.systemGrey);
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(count.toString(), style: style),
+        const Icon(
+          CupertinoIcons.forward,
+          color: CupertinoColors.systemGrey3,
+          size: 18,
+        ),
+      ],
+    );
+  }
+}

@@ -1,3 +1,5 @@
+import 'package:flutter_player/entities/branded_tag.dart';
+
 import 'mix.dart';
 import 'player_entity.dart';
 import 'program.dart';
@@ -19,6 +21,7 @@ class Station(
   var List<Mix>? recentMixes,
   var List<Mix>? featuredMixes,
   var List<Mix>? genres,
+      var List<BrandedTag>? curatedMixes,
 }) extends PlayerEntity {
   factory Station.fromJson(Map<String, Object?> json) {
     var uid = json['uid'] as String?;
@@ -48,6 +51,8 @@ class Station(
       json['featured_mixes'] as List<dynamic>?,
     );
     genres = Mix.addListFromJson(json['genres'] as List<dynamic>?);
+    curatedMixes = BrandedTag.addListFromJson(json['mix_categories'] as List<dynamic>?);
+
     //@TODO mix_categories/branded tags
     return this;
   }

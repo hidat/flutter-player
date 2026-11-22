@@ -20,6 +20,17 @@ class BrandedTag(
 
   @override
   BrandedTag loadFromJson(Map<String, Object?> json) {
+    this.addBrandingFromJson(json);
     return this;
+  }
+
+  static List<BrandedTag> addListFromJson(List<dynamic>? rawList) {
+    List<BrandedTag> items = [];
+    if (rawList != null && rawList.isNotEmpty) {
+      for (var rp in rawList) {
+        items.add(BrandedTag.fromJson(rp));
+      }
+    }
+    return (items);
   }
 }

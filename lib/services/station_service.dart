@@ -1,3 +1,4 @@
+import 'package:flutter_player/entities/branded_tag.dart';
 import 'package:flutter_player/entities/station.dart';
 import 'package:flutter_player/resources/station_manager.dart';
 import 'package:flutter_player/services/splixer_config.dart';
@@ -29,6 +30,7 @@ class StationService {
   List<Mix>? _recentMixes;
   List<Mix>? _featuredMixes;
   List<Mix>? _genres;
+  List<BrandedTag>? _curatedMixes;
 
   // Singleton Factory
   static final StationService _instance = StationService._internal();
@@ -69,6 +71,10 @@ class StationService {
     return _genres ?? [];
   }
 
+  List<BrandedTag> get curatedMixes {
+    return _curatedMixes ?? [];
+  }
+
   String get name {
     return _station?.name ?? 'Not loaded!';
   }
@@ -87,7 +93,9 @@ class StationService {
         _defaultPrograms = station.programs;
         _defaultMixes = station.mixes;
         _featuredMixes = station.featuredMixes;
+        _recentMixes = station.recentMixes;
         _genres = station.genres;
+        _curatedMixes = station.curatedMixes;
         _isLoaded = true;
         _isLoading = false;
       }
