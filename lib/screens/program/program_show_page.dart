@@ -20,11 +20,11 @@ class const ProgramShowPage(final Program item, {super.key})
             children: [
               CupertinoListSection(
                 header: const Text('Endless Mixes'),
-                children: [],
+                children: _itemMixes(),
               ),
               CupertinoListSection(
                 header: const Text('Recent Shows On-Demand'),
-                children: [],
+                children: _itemArchives(),
               ),
             ],
           ),
@@ -47,6 +47,32 @@ class const ProgramShowPage(final Program item, {super.key})
     }
     if (item.description != null && item.description!.isNotEmpty) {
       widgets.add(Text(item.description!, textAlign: TextAlign.left));
+    }
+    return widgets;
+  }
+
+  List<Widget> _itemArchives() {
+    List<Widget> widgets = [];
+    final iMixes = item.mixes;
+    if (iMixes != null && iMixes.isNotEmpty) {
+      for (var mix in iMixes) {
+        if (mix.isBroadcastArchive) {
+          widgets.add(Text(mix.safeName));
+        }
+      }
+    }
+    return widgets;
+  }
+
+  List<Widget> _itemMixes() {
+    List<Widget> widgets = [];
+    final iMixes = item.mixes;
+    if (iMixes != null && iMixes.isNotEmpty) {
+      for (var mix in iMixes) {
+        if (!mix.isBroadcastArchive) {
+          widgets.add(Text(mix.safeName));
+        }
+      }
     }
     return widgets;
   }

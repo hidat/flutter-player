@@ -1,4 +1,6 @@
 import 'package:flutter_player/entities/banded_entity.dart';
+import 'package:flutter_player/entities/host.dart';
+import 'package:flutter_player/entities/mix.dart';
 
 class Program(
   super.uid,
@@ -9,8 +11,9 @@ class Program(
   var bool displayHost = true,
   var int priority = 100,
   var int duration = 0,
+  var Host? host,
+  var List<Mix>? mixes,
 }) extends BrandedEntity {
-
   factory Program.fromJson(Map<String, Object?> json) {
     var uid = json['uid'] as String?;
     var status = json['status'] as int?;
@@ -44,6 +47,18 @@ class Program(
 
     // Add Brandable fields
     addBrandingFromJson(json);
+
+    // Add includes
+
+    final jHost = json['_host'] as Map<String, Object?>?;
+    if (jHost != null) {
+      host = Host.fromJson(jHost);
+    }
+
+    final jMixes = json['_mixes'] as List<dynamic>?;
+    if (jMixes != null && jMixes.isNotEmpty) {
+      mixes = Mix.addListFromJson(jMixes);
+    }
 
     return this;
   }

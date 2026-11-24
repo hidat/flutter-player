@@ -77,4 +77,10 @@ class Mix(
     }
     return (items);
   }
+
+  /// Returns true if this is a broadcast archive mix
+  bool get isBroadcastArchive {
+    return mediaType != null && mediaType == 'BroadcastArchive';
+  }
+
 }

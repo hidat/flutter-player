@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_player/entities/program.dart';
+import 'package:flutter_player/screens/program/load_program_view.dart';
 import 'package:flutter_player/screens/program/program_show_page.dart';
 
 class const ProgramListPage(
@@ -29,7 +30,7 @@ class const ProgramListPage(
                 onTap: () => Navigator.of(context).push(
                   CupertinoPageRoute(
                       title: item.safeName,
-                      builder: (context) => ProgramShowPage(item)
+                      builder: (context) => LoadProgramView(item.uid)
                   )
                 )
               );

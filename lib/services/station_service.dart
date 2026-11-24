@@ -6,6 +6,8 @@ import 'package:flutter_player/services/splixer_config.dart';
 import '../entities/host.dart';
 import '../entities/mix.dart';
 import '../entities/program.dart';
+import '../resources/api/api_config.dart';
+import '../resources/api/resource_endpoint.dart';
 
 /// Station Singleton Service
 ///
@@ -24,7 +26,7 @@ class StationService {
     SplixerConfig().stationId,
   );
   Station? _station;
-  List<Host>? _hosts;
+  List<Host>? _defaultHosts;
   List<Program>? _defaultPrograms;
   List<Mix>? _defaultMixes;
   List<Mix>? _recentMixes;
@@ -49,7 +51,7 @@ class StationService {
   }
 
   List<Host> get hosts {
-    return _hosts ?? [];
+    return _defaultHosts ?? [];
   }
 
   List<Program> get defaultPrograms {
@@ -89,7 +91,7 @@ class StationService {
       final station = await _stationManager.loadStation();
       if (station != null) {
         _station = station;
-        _hosts = station.hosts;
+        _defaultHosts = station.hosts;
         _defaultPrograms = station.programs;
         _defaultMixes = station.mixes;
         _featuredMixes = station.featuredMixes;
@@ -102,5 +104,26 @@ class StationService {
     }
   }
 
+  /*********** Content Fetchers/Searching *************************************/
+  final programsManager = _ProgramManager(SplixerConfig().api);
+  final hostsManager = _HostManager(SplixerConfig().api);
 
+  Future<Program?> getProgram(String uid, String? includes) async {
+    var qp = {'station_id': uid};
+    if (includes != null && includes.isNotEmpty) {
+      qp['includes'] = includes;
+    }
+
+    return programsManager.getOne(uid, qp);
+  }
+
+}
+
+class _ProgramManager(ApiConfig apiConfig, {defaultIncludes = 'host'})
+    extends ResourceEndpoint<Program> {
+  this : super(apiConfig, Program.new, 'programs');
+}
+
+class _HostManager(ApiConfig apiConfig) extends ResourceEndpoint<Host> {
+  this : super(apiConfig, Host.new, 'hosts');
 }
