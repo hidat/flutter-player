@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_player/entities/program.dart';
+import 'package:flutter_player/screens/program/program_show_page.dart';
 
 class const ProgramListPage(
   final List<Program> items, {
@@ -19,16 +20,18 @@ class const ProgramListPage(
             itemBuilder: (BuildContext context, int index) {
               var item = items[index];
               return CupertinoListTile(
-                leading: Icon(
-                  CupertinoIcons.music_albums,
-                  weight: 900,
-                  size: 24,
-                ),
+                leading: _buildLeading(item),
                 title: Text(item.name ?? "Missing Name"),
                 subtitle: item.tagLine?.isEmpty ?? true
                     ? null
                     : Text(item.tagLine ?? ''),
                 trailing: CupertinoListTileChevron(),
+                onTap: () => Navigator.of(context).push(
+                  CupertinoPageRoute(
+                      title: item.safeName,
+                      builder: (context) => ProgramShowPage(item)
+                  )
+                )
               );
             },
             separatorBuilder: (BuildContext context, int index) {
@@ -44,20 +47,30 @@ class const ProgramListPage(
     );
   }
 
-  List<Widget> _buildListItems() {
-    List<Widget> widgets = [];
-    for (final item in items) {
-      widgets.add(
-        CupertinoListTile(
-          leading: Icon(CupertinoIcons.music_albums, weight: 900, size: 24),
-          title: Text(item.name ?? "Missing Name"),
-          subtitle: item.tagLine?.isEmpty ?? true
-              ? null
-              : Text(item.tagLine ?? ''),
-          trailing: CupertinoListTileChevron(),
-        ),
-      );
+  /// The program's image if it has one, otherwise the default icon.
+  /// The icon also shows while the image loads, and if it fails to load.
+  Widget _buildLeading(Program item) {
+    const fallback = Icon(CupertinoIcons.music_albums, weight: 900, size: 24);
+    final imageUrl = item.imageUrl;
+    if (imageUrl == null || imageUrl.isEmpty) {
+      return fallback;
     }
-    return widgets;
+    // Fill the tile's whole leading slot, cropping to a square.
+    return SizedBox.square(
+      dimension: 28,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(4),
+        child: Image.network(
+          imageUrl,
+          fit: BoxFit.cover,
+          frameBuilder: (context, child, frame, wasSynchronouslyLoaded) =>
+              wasSynchronouslyLoaded || frame != null
+              ? child
+              : const Center(child: fallback),
+          errorBuilder: (context, error, stackTrace) =>
+              const Center(child: fallback),
+        ),
+      ),
+    );
   }
 }

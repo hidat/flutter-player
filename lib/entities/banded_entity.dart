@@ -13,4 +13,8 @@ abstract class BrandedEntity (super.uid, super.status, {
     description = json['description'] as String?;
     imageUrl = json['image_url'] as String?;
   }
+
+  String get safeName {
+    return name ?? 'Missing Name';
+  }
 }

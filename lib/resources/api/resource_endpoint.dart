@@ -9,12 +9,10 @@ import 'package:flutter_player/resources/api/resource.dart';
 class ResourceEndpoint<T extends ApiResource>(
   ApiConfig apiConfig,
   final T Function(String, int?) creator,
-  final String resourceEndpoint,
-) extends ApiEndpoint {
-  this: super(
-    apiConfig.host,
-    scheme: apiConfig.scheme,
-  );
+  final String resourceEndpoint, {
+  var String? defaultIncludes,
+}) extends ApiEndpoint {
+  this : super(apiConfig.host, scheme: apiConfig.scheme);
 
   final rootPath = apiConfig.rootPath;
 
@@ -23,10 +21,10 @@ class ResourceEndpoint<T extends ApiResource>(
   /// Retrieves a single entity from the server.
   /// Returns the decoded object or null if not found.
   Future<T?> getOne(
-    Object? resourcePath,
-    [Map<String, dynamic>? queryParams,
-    Map<String, String>? headers]
-  ) async {
+    Object? resourcePath, [
+    Map<String, dynamic>? queryParams,
+    Map<String, String>? headers,
+  ]) async {
     final List<String> pathSegments = [];
     if (rootPath != null) {
       pathSegments.addAll(buildPathSegments(rootPath!));
@@ -35,7 +33,13 @@ class ResourceEndpoint<T extends ApiResource>(
     if (resourcePath != null) {
       pathSegments.addAll(buildPathSegments(resourcePath));
     }
-    final apiEnvelope = await getJson(pathSegments, queryParams, headers);
+    var qp = queryParams;
+    if (qp == null && defaultIncludes != null) {
+      qp = {'includes': defaultIncludes};
+    } else if (qp != null && qp['includes'] == null) {
+      qp['includes'] = defaultIncludes;
+    }
+    final apiEnvelope = await getJson(pathSegments, qp, headers);
 
     var jsonItem = apiEnvelope.firstItem();
     if (jsonItem != null) {

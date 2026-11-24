@@ -119,11 +119,7 @@ class _ContentCategoriesView extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(count.toString(), style: style),
-        const Icon(
-          CupertinoIcons.forward,
-          color: CupertinoColors.systemGrey3,
-          size: 18,
-        ),
+        CupertinoListTileChevron()
       ],
     );
   }
