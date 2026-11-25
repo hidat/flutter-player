@@ -1,7 +1,9 @@
 import 'package:flutter_player/entities/branded_tag.dart';
 import 'package:flutter_player/entities/station.dart';
 import 'package:flutter_player/resources/station_manager.dart';
+import 'package:flutter_player/services/instance_service.dart';
 import 'package:flutter_player/services/splixer_config.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../entities/host.dart';
 import '../entities/mix.dart';
@@ -18,9 +20,9 @@ import '../resources/api/resource_endpoint.dart';
 class StationService {
   // Singleton Factory
   StationService._internal();
-  static final StationService _instance = StationService._internal();
+  static final StationService _singleton = StationService._internal();
   factory StationService() {
-    return _instance;
+    return _singleton;
   }
 
   var _isLoaded = false;
@@ -28,7 +30,6 @@ class StationService {
   final _stationId = SplixerConfig().stationId;
   final _stationManager = StationManager(
     SplixerConfig().api,
-    SplixerConfig().stationId,
   );
   Station? _station;
   List<Host>? _defaultHosts;
@@ -87,7 +88,12 @@ class StationService {
   Future<void> load() async {
     if (! (_isLoaded || _isLoading)) {
       _isLoading = true;
-      final station = await _stationManager.loadStation();
+      // Lets try and pull instance/listener/session id's from local storage
+      final prefs = await SharedPreferences.getInstance();
+      var instanceId = prefs.getString('instance_id');
+      var listenerId = prefs.getString('listener_id');
+
+      final station = await _stationManager.getOne(_stationId);
       if (station != null) {
         _station = station;
         _defaultHosts = station.hosts;
@@ -97,6 +103,25 @@ class StationService {
         _recentMixes = station.recentMixes;
         _genres = station.genres;
         _curatedMixes = station.curatedMixes;
+
+        // Load/create instance
+        var instanceService = InstanceService();
+        var instanceLoaded = false;
+        if (instanceId != null) {
+          print('Loading instance: $instanceId');
+          instanceLoaded = await instanceService.loadInstance(instanceId, listenerId: listenerId);
+        } else {
+          instanceLoaded = await instanceService.createInstance();
+        }
+        if (instanceLoaded) {
+          if (instanceService.instanceId != null && (instanceId == null || instanceId != instanceService.instanceId)) {
+            prefs.setString('instance_id', instanceService.instanceId!);
+            print('New instance: ${instanceService.instanceId}');
+          }
+          if (instanceService.listenerId != null && (listenerId == null || listenerId != instanceService.listenerId)) {
+            prefs.setString('listener_id', instanceService.listenerId!);
+          }
+        }
         _isLoaded = true;
         _isLoading = false;
       }
@@ -104,16 +129,13 @@ class StationService {
   }
 
   /*********** Content Fetchers/Searching *************************************/
-  final programsManager = _ProgramManager(SplixerConfig().api);
-  final hostsManager = _HostManager(SplixerConfig().api);
+
+  final _programsManager = _ProgramManager(SplixerConfig().api);
+  final _hostsManager = _HostManager(SplixerConfig().api);
 
   Future<Program?> getProgram(String uid, String? includes) async {
-    var qp = {'station_id': uid};
-    if (includes != null && includes.isNotEmpty) {
-      qp['includes'] = includes;
-    }
-
-    return programsManager.getOne(uid, qp);
+    var qp = {'station_id': stationId};
+    return _programsManager.getOne(uid, queryParams: qp, includes: includes);
   }
 
 }

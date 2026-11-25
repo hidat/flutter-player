@@ -20,6 +20,7 @@ class ApiEndpoint(final String host, {
       pathSegments: buildPathSegments(fullPath),
       queryParameters: queryParams
     );
+    print('Getting $uri');
 
     headers = headers ?? {};
     if (responseType != null) {

@@ -21,19 +21,28 @@ class ResourceEndpoint<T extends ApiResource>(
   /// Retrieves a single entity from the server.
   /// Returns the decoded object or null if not found.
   Future<T?> getOne(
-    Object? resourcePath, [
+    String? uid, {
+    String? includes,
+    Object? prePath,
+    Object? postPath,
     Map<String, dynamic>? queryParams,
     Map<String, String>? headers,
-  ]) async {
-    final List<String> pathSegments = [];
-    if (rootPath != null) {
-      pathSegments.addAll(buildPathSegments(rootPath!));
-    }
-    pathSegments.add(resourceEndpoint);
-    if (resourcePath != null) {
-      pathSegments.addAll(buildPathSegments(resourcePath));
-    }
+  }) async {
+    final List<String> pathSegments = buildResourcePath(
+      uid,
+      prePath: prePath,
+      postPath: postPath,
+    );
     var qp = queryParams;
+    var includeHash = buildIncludes(includes);
+    if (includeHash != null) {
+      if (qp == null) {
+        qp = includeHash;
+      } else {
+        qp.addAll(includeHash);
+      }
+    }
+
     if (qp == null && defaultIncludes != null) {
       qp = {'includes': defaultIncludes};
     } else if (qp != null && qp['includes'] == null) {
@@ -53,27 +62,18 @@ class ResourceEndpoint<T extends ApiResource>(
   /// else it is assumed that the resourcePath already contains the resource's UID.
   /// @TODO: We can do better than that....
   Future<T?> putOne(
-    Object? resourcePath,
     Object itemOrHash, {
+    String? includes,
+    Object? prePath,
+    Object? postPath,
     Map<String, dynamic>? queryParams,
     Map<String, String>? headers,
   }) async {
-    final List<String> pathSegments = [];
-    if (rootPath != null) {
-      pathSegments.addAll(buildPathSegments(rootPath!));
-    }
-    pathSegments.add(resourceEndpoint);
-    if (resourcePath != null) {
-      pathSegments.addAll(buildPathSegments(resourcePath));
-    } else if (itemOrHash is T) {
-      pathSegments.add(itemOrHash.uid);
-    }
-    var qp = queryParams;
-    if (qp == null && defaultIncludes != null) {
-      qp = {'includes': defaultIncludes};
-    } else if (qp != null && qp['includes'] == null) {
-      qp['includes'] = defaultIncludes;
-    }
+    final List<String> pathSegments = buildResourcePath(
+      itemOrHash,
+      prePath: prePath,
+      postPath: postPath,
+    );
     Map<String, dynamic>? jsonHash;
     if (itemOrHash is T) {
       jsonHash = itemOrHash.toJson();
@@ -81,7 +81,17 @@ class ResourceEndpoint<T extends ApiResource>(
       jsonHash = itemOrHash;
     }
     if (jsonHash != null) {
-      final apiEnvelope = await putJson(pathSegments, jsonHash, qp, headers);
+      // Add includes to the body
+      var includeHash = buildIncludes(includes);
+      if (includeHash != null) {
+        jsonHash.addAll(includeHash);
+      }
+      final apiEnvelope = await putJson(
+        pathSegments,
+        jsonHash,
+        queryParams,
+        headers,
+      );
 
       var jsonItem = apiEnvelope.firstItem();
       if (jsonItem != null) {
@@ -94,26 +104,18 @@ class ResourceEndpoint<T extends ApiResource>(
   /// Sends the given item to the given api endpoint
   /// If resourcePath is given, it will be appended to the end of the resource's API path.
   Future<T?> postOne(
-    Object? resourcePath,
     Object itemOrHash, {
     String? includes,
+    Object? prePath,
+    Object? postPath,
     Map<String, dynamic>? queryParams,
     Map<String, String>? headers,
   }) async {
-    final List<String> pathSegments = [];
-    if (rootPath != null) {
-      pathSegments.addAll(buildPathSegments(rootPath!));
-    }
-    pathSegments.add(resourceEndpoint);
-    if (resourcePath != null) {
-      pathSegments.addAll(buildPathSegments(resourcePath));
-    }
-    var qp = queryParams;
-    if (qp == null && defaultIncludes != null) {
-      qp = {'includes': defaultIncludes};
-    } else if (qp != null && qp['includes'] == null) {
-      qp['includes'] = defaultIncludes;
-    }
+    final List<String> pathSegments = this.buildResourcePath(
+      null,
+      prePath: prePath,
+      postPath: postPath,
+    );
     Map<String, dynamic>? jsonHash;
     if (itemOrHash is T) {
       jsonHash = itemOrHash.toJson();
@@ -121,7 +123,17 @@ class ResourceEndpoint<T extends ApiResource>(
       jsonHash = itemOrHash;
     }
     if (jsonHash != null) {
-      final apiEnvelope = await putJson(pathSegments, jsonHash, qp, headers);
+      // Add includes to the body
+      var includeHash = buildIncludes(includes);
+      if (includeHash != null) {
+        jsonHash.addAll(includeHash);
+      }
+      final apiEnvelope = await putJson(
+        pathSegments,
+        jsonHash,
+        queryParams,
+        headers,
+      );
 
       var jsonItem = apiEnvelope.firstItem();
       if (jsonItem != null) {
@@ -145,5 +157,67 @@ class ResourceEndpoint<T extends ApiResource>(
     }
 
     throw FormatException('Unable to parse Resource');
+  }
+
+  /// Build the path for the given resource.
+  ///
+  /// [itemOrId] Either a resource, or the string/int id of the resource.
+  /// [prePath] Segments to be added before the id.
+  /// [postPath] Segments to be added after the id.
+  List<String> buildResourcePath(
+    Object? itemOrId, {
+    Object? prePath,
+    Object? postPath,
+  }) {
+    final List<String> pathSegments = [];
+    if (rootPath != null) {
+      pathSegments.addAll(buildPathSegments(rootPath!));
+    }
+    pathSegments.add(resourceEndpoint);
+    if (prePath != null) {
+      if (prePath is String) {
+        pathSegments.add(prePath);
+      } else if (prePath is List<String>) {
+        pathSegments.addAll(prePath);
+      }
+    }
+    if (itemOrId != null) {
+      if (itemOrId is ApiResource) {
+        pathSegments.add(itemOrId.uid);
+      } else if (itemOrId is String) {
+        pathSegments.add(itemOrId);
+      } else if (itemOrId is int) {
+        pathSegments.add(itemOrId.toString());
+      //} else {
+      //  throw FormatException('Invalid itemOrId while building resource path!');
+      }
+    }
+    if (postPath != null) {
+      if (postPath is String) {
+        pathSegments.add(postPath);
+      } else if (postPath is List<String>) {
+        pathSegments.addAll(postPath);
+      }
+    }
+    return pathSegments;
+  }
+
+  /// Returns a hash of the includes, which can be added to the query params (get)
+  /// or to the body (put/post)
+  Map<String, String>? buildIncludes(String? includes) {
+    String? iVal;
+    if (includes != null) {
+      if (includes.isNotEmpty) {
+        iVal = includes;
+      }
+    } else if (this.defaultIncludes != null) {
+      iVal = defaultIncludes;
+    }
+
+    if (iVal != null) {
+      return ({'includes': iVal});
+    }
+
+    return null;
   }
 }
