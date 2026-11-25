@@ -49,8 +49,21 @@ class Show(
     return this;
   }
 
-  /// Pa
-  /// rses and returns the list of shows from the JSON Hash
+  @override
+  Map<String, Object?> toJson() => {
+    'uid': uid,
+    'status': status,
+    ...brandingToJson(),
+    'url_stub': urlStub,
+    'short_code': shortCode,
+    'host_name': hostName,
+    'priority': priority,
+    'duration': duration,
+    //'_program': program?.toJson(),
+    //'_host': host?.toJson(),
+  };
+
+  /// Parses and returns the list of shows from the JSON Hash
   static List<Show> addListFromJson(List<dynamic>? rawList) {
     List<Show> items = [];
     if (rawList != null && rawList.isNotEmpty) {

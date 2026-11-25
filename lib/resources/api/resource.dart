@@ -23,6 +23,10 @@ abstract class ApiResource(final String uid, int? status)
     throw FormatException('Unable to parse Mix');
   }*/
 
-  ApiResource loadFromJson(Map<String, Object?> json);
 
+  ApiResource loadFromJson(Map<String, Object?> json);
+  Map<String, Object?> toJson();
+
+  static DateTime? parseDate(Object? value) =>
+      value is String ? DateTime.tryParse(value) : null;
 }

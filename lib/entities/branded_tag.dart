@@ -24,6 +24,16 @@ class BrandedTag(
     return this;
   }
 
+  @override
+  Map<String, Object?> toJson() => {
+    'uid': uid,
+    'status': status,
+    ...brandingToJson(),
+    'short_code': shortCode,
+    'priority': priority,
+    'duration': duration,
+  };
+
   static List<BrandedTag> addListFromJson(List<dynamic>? rawList) {
     List<BrandedTag> items = [];
     if (rawList != null && rawList.isNotEmpty) {

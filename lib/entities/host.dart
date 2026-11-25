@@ -26,15 +26,25 @@ class Host(
       var priority = json['priority'] as int?;
       var duration = json['duration'] as int?;
       if (priority != null) {
-        priority = priority;
+        this.priority = priority;
       }
       if (duration != null) {
-        duration = duration;
+        this.duration = duration;
       }
 
       addBrandingFromJson(json);
       return this;
   }
+
+  @override
+  Map<String, Object?> toJson() => {
+    'uid': uid,
+    'status': status,
+    ...brandingToJson(),
+    'air_name': airName,
+    'priority': priority,
+    'duration': duration,
+  };
 
   /// Parses and returns the list of hosts from the JSON Hash
   static List<Host> addListFromJson(List<dynamic>? rawList) {

@@ -26,4 +26,13 @@ class Listener(
 
     return this;
   }
+
+  @override
+  Map<String, Object?> toJson() => {
+    'uid': uid,
+    'status': status,
+    'name': name,
+    'email': email,
+    'image_url': imageUrl,
+  };
 }

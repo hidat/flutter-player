@@ -25,7 +25,7 @@ class const ProgramListPage(
                 title: Text(item.name ?? "Missing Name"),
                 subtitle: item.tagLine?.isEmpty ?? true
                     ? null
-                    : Text(item.tagLine ?? ''),
+                    : Text(item.safeTagLine),
                 trailing: CupertinoListTileChevron(),
                 onTap: () => Navigator.of(context).push(
                   CupertinoPageRoute(

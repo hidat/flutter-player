@@ -1,5 +1,7 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter_player/entities/mix.dart';
 import 'package:flutter_player/entities/program.dart';
+import 'package:flutter_player/screens/mix/mix_list_view.dart';
 
 class const ProgramShowPage(final Program item, {super.key})
     extends StatelessWidget {
@@ -38,7 +40,7 @@ class const ProgramShowPage(final Program item, {super.key})
     if (item.tagLine != null && item.tagLine!.isNotEmpty) {
       widgets.add(
         Text(
-          item.tagLine!,
+          item.safeTagLine,
           textAlign: TextAlign.left,
           maxLines: 2,
           style: TextStyle(fontSize: 14),
@@ -57,7 +59,7 @@ class const ProgramShowPage(final Program item, {super.key})
     if (iMixes != null && iMixes.isNotEmpty) {
       for (var mix in iMixes) {
         if (mix.isBroadcastArchive) {
-          widgets.add(Text(mix.safeName));
+          widgets.add(MixListView(mix));
         }
       }
     }
@@ -70,10 +72,11 @@ class const ProgramShowPage(final Program item, {super.key})
     if (iMixes != null && iMixes.isNotEmpty) {
       for (var mix in iMixes) {
         if (!mix.isBroadcastArchive) {
-          widgets.add(Text(mix.safeName));
+          widgets.add(MixListView(mix));
         }
       }
     }
     return widgets;
   }
+
 }

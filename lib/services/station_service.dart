@@ -16,7 +16,12 @@ import '../resources/api/resource_endpoint.dart';
 /// and is used to access/search the details for the different programs, shows,
 /// and selectable mixes/content that are supported for the app.
 class StationService {
+  // Singleton Factory
   StationService._internal();
+  static final StationService _instance = StationService._internal();
+  factory StationService() {
+    return _instance;
+  }
 
   var _isLoaded = false;
   var _isLoading = false;
@@ -33,12 +38,6 @@ class StationService {
   List<Mix>? _featuredMixes;
   List<Mix>? _genres;
   List<BrandedTag>? _curatedMixes;
-
-  // Singleton Factory
-  static final StationService _instance = StationService._internal();
-  factory StationService() {
-    return _instance;
-  }
 
   /********* Safe Getters *****************************************************/
 

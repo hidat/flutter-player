@@ -34,6 +34,58 @@ class ApiEndpoint(final String host, {
     return response.body;
   }
 
+  /// Put Raw
+  Future<String> putRaw(Object fullPath, Object payload,  String? contentType, String? responseType, Map<String, dynamic>? queryParams, Map<String, String>? headers) async {
+    final uri = Uri(
+        scheme: scheme,
+        host: host,
+        pathSegments: buildPathSegments(fullPath),
+        queryParameters: queryParams
+    );
+
+    headers = headers ?? {};
+    if (contentType != null) {
+      headers['Content-Type'] = contentType;
+    }
+    if (responseType != null) {
+      headers['Accept'] = responseType;
+    }
+    final response = await put(uri, body: payload, headers: headers);
+
+    if (response.statusCode != 200) {
+      throw HttpException('Failed to put resource');
+    }
+
+    return response.body;
+  }
+
+  /// Post Raw
+  Future<String> postRaw(Object fullPath, Object payload,  String? contentType, String? responseType, Map<String, dynamic>? queryParams, Map<String, String>? headers) async {
+    final uri = Uri(
+        scheme: scheme,
+        host: host,
+        pathSegments: buildPathSegments(fullPath),
+        queryParameters: queryParams
+    );
+
+    headers = headers ?? {};
+    if (contentType != null) {
+      headers['Content-Type'] = contentType;
+    }
+    if (responseType != null) {
+      headers['Accept'] = responseType;
+    }
+    final response = await post(uri, body: payload, headers: headers);
+
+    if (response.statusCode != 200) {
+      throw HttpException('Failed to put resource');
+    }
+
+    return response.body;
+  }
+
+  /********** JSON Versions ****************************************************/
+
   /// Retrieves the given HUI envelope wrapped resource.  Pass in the full path to the resource endpoint.
   Future<ApiEnvelope> getJson(Object fullPath, Map<String, dynamic>? queryParams, Map<String, String>? headers) async {
     final rawBody = await getRaw(
@@ -42,6 +94,29 @@ class ApiEndpoint(final String host, {
         jsonDecode(rawBody) as Map<String, Object?>);
   }
 
+  /// Retrieves the given HUI envelope wrapped resource.  Pass in the full path to the resource endpoint.
+  Future<ApiEnvelope> putJson(Object fullPath, Map<String, dynamic> jsonPayload, Map<String, dynamic>? queryParams, Map<String, String>? headers) async {
+    var payload = jsonEncode(jsonPayload);
+    final rawBody = await putRaw(
+        fullPath, payload, 'application/json; charset=UTF-8', 'application/json', queryParams, headers);
+    return ApiEnvelope.fromJson(
+        jsonDecode(rawBody) as Map<String, Object?>);
+  }
+
+  /// Retrieves the given HUI envelope wrapped resource.  Pass in the full path to the resource endpoint.
+  Future<ApiEnvelope> postJson(Object fullPath, Map<String, dynamic> jsonHash, Map<String, dynamic>? queryParams, Map<String, String>? headers) async {
+    var payload = jsonEncode(jsonHash);
+    final rawBody = await postRaw(
+        fullPath, payload, 'application/json; charset=UTF-8', 'application/json', queryParams, headers);
+    return ApiEnvelope.fromJson(
+        jsonDecode(rawBody) as Map<String, Object?>);
+  }
+
+  /********** Helper functions ************************************************/
+
+  /// Converts the pathOrArray into an array of individual path segments,
+  /// so that Uri can properly encode it.
+  ///
   List<String> buildPathSegments(Object pathOrArray) {
     List<String> pathSegments = [];
 

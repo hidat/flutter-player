@@ -1,3 +1,5 @@
+import 'package:flutter_player/resources/api/resource.dart';
+
 import 'program.dart';
 import 'show.dart';
 import 'banded_entity.dart';
@@ -17,6 +19,7 @@ class Mix(
   var bool displayHost = true,
   var int priority = 100,
   var int duration = 0,
+  var DateTime? broadcastedAt,
   var Host? host,
   var Program? program,
   var Show? show,
@@ -40,6 +43,7 @@ class Mix(
     categoryCode = json['category_code'] as String?;
     mediaType = json['media_type'] as String?;
     hostName = json['host_name'] as String?;
+    broadcastedAt = ApiResource.parseDate(json['broadcasted_at']);
 
     // Properties with defaults
     displayHost = json['display_host'] as bool? ?? true;
@@ -67,7 +71,29 @@ class Mix(
     return this;
   }
 
-  /// Parses and returns the list of mixs from the JSON Hash
+  @override
+  Map<String, Object?> toJson() => {
+    'uid': uid,
+    'status': status,
+    ...brandingToJson(),
+    'url_stub': urlStub,
+    'short_code': shortCode,
+    'steerable_tag_line': steerableTagLine,
+    'category_code': categoryCode,
+    'media_type': mediaType,
+    'host_name': hostName,
+    'broadcasted_at': broadcastedAt?.toIso8601String(),
+    'display_host': displayHost,
+    'display_show': displayShow,
+    'has_playlist': hasPlaylist,
+    'priority': priority,
+    'duration': duration,
+    //'_program': program?.toJson(),
+    //'_host': host?.toJson(),
+    //'_show': show?.toJson(),
+  };
+
+  /// Parses and returns the list of mixes from the JSON Hash
   static List<Mix> addListFromJson(List<dynamic>? rawList) {
     List<Mix> items = [];
     if (rawList != null && rawList.isNotEmpty) {
@@ -82,5 +108,4 @@ class Mix(
   bool get isBroadcastArchive {
     return mediaType != null && mediaType == 'BroadcastArchive';
   }
-
 }

@@ -29,4 +29,15 @@ class ListenerProfile(super.uid, super.status, {
     settings = ProfileSettings.fromJson(s);
     return this;
   }
+
+  @override
+  Map<String, Object?> toJson() => {
+    'uid': uid,
+    'status': status,
+    'listener_id': listenerId,
+    'name': name,
+    'email': email,
+    'image_url': imageUrl,
+    'settings': settings?.toJson(),
+  };
 }

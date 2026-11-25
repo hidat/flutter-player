@@ -32,17 +32,17 @@ class Program(
     klass = json['klass'] as String?;
 
     // Properties with defaults
-    var displayHost = json['display_host'] as bool?;
-    if (displayHost != null) {
-      displayHost = displayHost;
+    var jDisplayHost = json['display_host'] as bool?;
+    if (jDisplayHost != null) {
+      displayHost = jDisplayHost;
     }
-    var priority = json['priority'] as int?;
-    if (priority != null) {
-      priority = priority;
+    var jPriority = json['priority'] as int?;
+    if (jPriority != null) {
+      priority = jPriority;
     }
-    var duration = json['duration'] as int?;
-    if (duration != null) {
-      duration = duration;
+    var jDuration = json['duration'] as int?;
+    if (jDuration != null) {
+      duration = jDuration;
     }
 
     // Add Brandable fields
@@ -62,6 +62,21 @@ class Program(
 
     return this;
   }
+
+  /// Excludes [mixes], as lists are not serialized.
+  @override
+  Map<String, Object?> toJson() => {
+    'uid': uid,
+    'status': status,
+    ...brandingToJson(),
+    'url_stub': urlStub,
+    'short_code': shortCode,
+    'klass': klass,
+    'display_host': displayHost,
+    'priority': priority,
+    'duration': duration,
+    //'_host': host?.toJson(),
+  };
 
   /// Parses and returns the list of programs from the JSON Hash
   static List<Program> addListFromJson(List<dynamic>? rawList) {

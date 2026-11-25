@@ -56,4 +56,18 @@ class Station(
     //@TODO mix_categories/branded tags
     return this;
   }
+
+  /// Excludes the program, host, mix and tag lists, as lists are not serialized.
+  @override
+  Map<String, Object?> toJson() => {
+    'uid': uid,
+    'status': status,
+    'station_code': stationCode,
+    'name': name,
+    'tag_line': tagLine,
+    'description': description,
+    'brand_name': brandName,
+    'website_url': websiteUrl,
+    'timezone': timezone,
+  };
 }

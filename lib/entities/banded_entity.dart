@@ -14,7 +14,19 @@ abstract class BrandedEntity (super.uid, super.status, {
     imageUrl = json['image_url'] as String?;
   }
 
+  /// The branding fields, keyed as [addBrandingFromJson] reads them.
+  Map<String, Object?> brandingToJson() => {
+    'name': name,
+    'tag_line': tagLine,
+    'description': description,
+    'image_url': imageUrl,
+  };
+
   String get safeName {
     return name ?? 'Missing Name';
+  }
+
+  String get safeTagLine {
+    return tagLine ?? '';
   }
 }

@@ -1,5 +1,7 @@
 import 'package:flutter_player/entities/player_entity.dart';
 
+import '../../resources/api/resource.dart';
+
 class ListenerItem(
   super.uid,
   super.status, {
@@ -37,11 +39,28 @@ class ListenerItem(
     count = json['count'] as int?;
     subscriptionStatus = json['subscription_status'] as int?;
     reviewStatus = json['review_status'] as int?;
-    reviewedOn = _parseDate(json['reviewed_on']);
-    createdAt = _parseDate(json['created_at']);
+    reviewedOn = ApiResource.parseDate(json['reviewed_on']);
+    createdAt = ApiResource.parseDate(json['created_at']);
 
     return this;
   }
+
+  @override
+  Map<String, Object?> toJson() => {
+    'uid': uid,
+    'status': status,
+    'resource_type': resourceType,
+    'resource_uid': resourceUid,
+    'external_content_url': externalContentUrl,
+    'item_klass': itemKlass,
+    'tags': tags,
+    'item_attributes': itemAttributes,
+    'count': count,
+    'subscription_status': subscriptionStatus,
+    'review_status': reviewStatus,
+    'reviewed_on': reviewedOn?.toIso8601String(),
+    //'created_at': createdAt?.toIso8601String(),
+  };
 
   static List<ListenerItem> addListFromJson(List<dynamic>? rawList) {
     List<ListenerItem> items = [];
@@ -53,6 +72,4 @@ class ListenerItem(
     return (items);
   }
 
-  static DateTime? _parseDate(Object? value) =>
-      value is String ? DateTime.tryParse(value) : null;
 }
