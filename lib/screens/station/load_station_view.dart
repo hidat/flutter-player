@@ -40,7 +40,6 @@ class _LoadStationViewState extends State<LoadStationView> {
               (true, _, _) => const CupertinoActivityIndicator(),
               (_, _, final Exception e) => Text('Error: $e'),
               (_, final station, _) => StationLandingPage(),
-              _ => const Text('Something went wrong!'),
             };
           },
         ),

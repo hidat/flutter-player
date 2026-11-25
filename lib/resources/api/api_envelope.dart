@@ -46,7 +46,7 @@ class ApiEnvelope(final ResultsStatus status, final String version) {
 
   static ApiEnvelope fromJson(Map<String, Object?> json) {
     var status = json['status'] as String?;
-    var version = json['version'] as String ?? "1";
+    var version = json['version'] as String? ?? "1";
     var rs = ResultsStatus.OK;
     if (status != 'OK') {
       rs = ResultsStatus.ERROR;
@@ -65,7 +65,7 @@ class ApiEnvelope(final ResultsStatus status, final String version) {
     }
     if (json['counts'] != null) {
       var jsonCounts = json['counts'] as Map<String, Object?>;
-      var rc = jsonCounts['rows'] as int ?? rowCount;
+      var rc = jsonCounts['rows'] as int? ?? rowCount;
       var res = ResultCounts(rc);
       res.errors = (jsonCounts['errors'] ?? 0) as int;
       res.created = (jsonCounts['created'] ?? 0) as int;

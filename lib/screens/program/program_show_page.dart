@@ -1,5 +1,4 @@
 import 'package:flutter/cupertino.dart';
-import 'package:flutter_player/entities/mix.dart';
 import 'package:flutter_player/entities/program.dart';
 import 'package:flutter_player/screens/mix/mix_list_view.dart';
 

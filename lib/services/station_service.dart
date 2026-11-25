@@ -133,9 +133,16 @@ class StationService {
   final _programsManager = _ProgramManager(SplixerConfig().api);
   final _hostsManager = _HostManager(SplixerConfig().api);
 
+  /// Get a single program from the API
   Future<Program?> getProgram(String uid, String? includes) async {
     var qp = {'station_id': stationId};
     return _programsManager.getOne(uid, queryParams: qp, includes: includes);
+  }
+
+  /// Get a single host from the API.
+  Future<Host?> getHost(String uid, String? includes) async {
+    var qp = {'station_id': stationId};
+    return _hostsManager.getOne(uid, queryParams: qp, includes: includes);
   }
 
 }

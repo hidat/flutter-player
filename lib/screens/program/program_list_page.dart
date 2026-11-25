@@ -1,7 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_player/entities/program.dart';
 import 'package:flutter_player/screens/program/load_program_view.dart';
-import 'package:flutter_player/screens/program/program_show_page.dart';
 
 class const ProgramListPage(
   final List<Program> items, {
