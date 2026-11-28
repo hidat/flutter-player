@@ -2,6 +2,7 @@ import 'package:flutter_player/entities/branded_tag.dart';
 import 'package:flutter_player/entities/station.dart';
 import 'package:flutter_player/resources/station_manager.dart';
 import 'package:flutter_player/services/instance_service.dart';
+import 'package:flutter_player/services/playback_service.dart';
 import 'package:flutter_player/services/splixer_config.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -89,6 +90,7 @@ class StationService {
     if (! (_isLoaded || _isLoading)) {
       _isLoading = true;
       // Lets try and pull instance/listener/session id's from local storage
+      // NOTE: In development, not preserved across restarts as the browser port changes!
       final prefs = await SharedPreferences.getInstance();
       var instanceId = prefs.getString('instance_id');
       var listenerId = prefs.getString('listener_id');
@@ -122,6 +124,9 @@ class StationService {
             prefs.setString('listener_id', instanceService.listenerId!);
           }
         }
+        // Load session
+        var playbackService = PlaybackService();
+        await playbackService.load();
         _isLoaded = true;
         _isLoading = false;
       }

@@ -14,7 +14,9 @@ class ResourceEndpoint<T extends ApiResource>(
 }) extends ApiEndpoint {
   this : super(apiConfig.host, scheme: apiConfig.scheme);
 
-  final rootPath = apiConfig.rootPath;
+  final _rootPath = apiConfig.rootPath;
+  final _jsonIdField = apiConfig.jsonIdField ?? 'uid';
+
 
   /// Get One
   ///
@@ -128,7 +130,7 @@ class ResourceEndpoint<T extends ApiResource>(
       if (includeHash != null) {
         jsonHash.addAll(includeHash);
       }
-      final apiEnvelope = await putJson(
+      final apiEnvelope = await postJson(
         pathSegments,
         jsonHash,
         queryParams,
@@ -147,7 +149,7 @@ class ResourceEndpoint<T extends ApiResource>(
 
   /// Builds a resource from JSON
   T buildItemFromJson(Map<String, Object?> json) {
-    var uid = json['uid'] as String?;
+    var uid = json[_jsonIdField] as String?;
     var status = json['status'] as int?;
 
     if (uid != null) {
@@ -156,7 +158,7 @@ class ResourceEndpoint<T extends ApiResource>(
       return item;
     }
 
-    throw FormatException('Unable to parse Resource');
+    throw FormatException('Unable to parse resource: $_jsonIdField - $json');
   }
 
   /// Build the path for the given resource.
@@ -170,8 +172,8 @@ class ResourceEndpoint<T extends ApiResource>(
     Object? postPath,
   }) {
     final List<String> pathSegments = [];
-    if (rootPath != null) {
-      pathSegments.addAll(buildPathSegments(rootPath!));
+    if (_rootPath != null) {
+      pathSegments.addAll(buildPathSegments(_rootPath!));
     }
     pathSegments.add(resourceEndpoint);
     if (prePath != null) {

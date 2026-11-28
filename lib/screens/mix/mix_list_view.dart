@@ -24,10 +24,14 @@ class const MixListView(final Mix item, {final canPlay = true, super.key})
         : Text(item.safeTagLine);
   }
 
-  FutureOr<bool> _playMix() {
+  FutureOr<bool> _playMix() async {
     if (canPlay) {
       var playbackService = PlaybackService();
-      return playbackService.playMix(item);
+      var session = await playbackService.playMix(item);
+      if (session != null) {
+        print('Session started ${session.sessionId}');
+        return true;
+      }
     }
     return false;
   }

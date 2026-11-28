@@ -51,10 +51,11 @@ class ApiEndpoint(final String host, {
     if (responseType != null) {
       headers['Accept'] = responseType;
     }
+    print('Putting $uri');
     final response = await put(uri, body: payload, headers: headers);
 
-    if (response.statusCode != 200) {
-      throw HttpException('Failed to put resource');
+    if (!(response.statusCode == 200 || response.statusCode == 201)) {
+      throw HttpException('Failed to put resource:  ${response.statusCode}');
     }
 
     return response.body;
@@ -76,10 +77,11 @@ class ApiEndpoint(final String host, {
     if (responseType != null) {
       headers['Accept'] = responseType;
     }
+    print('Posting $uri');
     final response = await post(uri, body: payload, headers: headers);
 
-    if (response.statusCode != 200) {
-      throw HttpException('Failed to put resource');
+    if (!(response.statusCode == 200 || response.statusCode == 201)) {
+      throw HttpException('Failed to post resource: ${response.statusCode}');
     }
 
     return response.body;

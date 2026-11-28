@@ -63,6 +63,9 @@ class InstanceService {
   }
 
   /// Creates a new instance
+  ///
+  /// This is still a put to the instances endpoint, just with a smaller payload.
+  /// Yes, I am wondering why I have these as two separate calls also...
   Future<bool> createInstance() async {
     var payload = {
       'stationId': _stationId,
@@ -70,7 +73,7 @@ class InstanceService {
     if (!_isLoading) {
       _isLoading = true;
       _isLoaded = false;
-      var instance = await _instanceManager.postOne(payload);
+      var instance = await _instanceManager.putOne(payload);
       if (instance != null) {
         _isLoaded = _loadService(instance);
       }

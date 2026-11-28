@@ -29,4 +29,7 @@ abstract class ApiResource(final String uid, int? status)
 
   static DateTime? parseDate(Object? value) =>
       value is String ? DateTime.tryParse(value) : null;
+
+  static double? parseDouble(Object? value) => (value as num?)?.toDouble();
+
 }
