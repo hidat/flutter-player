@@ -35,7 +35,6 @@ class StationLibraryPage extends StatelessWidget {
 
 class _ContentCategoriesView extends StatelessWidget {
   _ContentCategoriesView({
-    super.key,
     required this.onCategorySelected,
     this.selectedBrowserPage,
   });

@@ -26,7 +26,7 @@ class PlaybackService {
 
   /// Loads the current sessionId from preferences
   Future<void> load() async {
-    if (_isLoading) {
+    if (! (_isLoaded || _isLoading)) {
       _isLoaded = false;
       _isLoading = true;
       final prefs = await SharedPreferences.getInstance();

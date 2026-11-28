@@ -173,7 +173,7 @@ class ResourceEndpoint<T extends ApiResource>(
   }) {
     final List<String> pathSegments = [];
     if (_rootPath != null) {
-      pathSegments.addAll(buildPathSegments(_rootPath!));
+      pathSegments.addAll(buildPathSegments(_rootPath));
     }
     pathSegments.add(resourceEndpoint);
     if (prePath != null) {

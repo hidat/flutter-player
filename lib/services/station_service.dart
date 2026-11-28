@@ -154,7 +154,7 @@ class StationService {
 
 class _ProgramManager(ApiConfig apiConfig, {defaultIncludes = 'host'})
     extends ResourceEndpoint<Program> {
-  this : super(apiConfig, Program.new, 'programs');
+  this : super(apiConfig, Program.new, 'programs', defaultIncludes: defaultIncludes);
 }
 
 class _HostManager(ApiConfig apiConfig) extends ResourceEndpoint<Host> {
