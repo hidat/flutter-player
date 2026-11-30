@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math';
 
 import 'package:flutter_player/playback_engines/playback_engine.dart';
 import 'package:flutter_player/playback_engines/playback_types.dart';
@@ -11,9 +10,6 @@ import 'package:just_audio/just_audio.dart';
 /// The base class's `on*` handlers are driven by the player's streams rather
 /// than by the control methods, so state changes made outside this class
 /// (for example from a lock-screen control) are still reported.
-///
-/// All positions and durations taken or returned by the control methods are
-/// in milliseconds. Progress events from the base class are in seconds.
 class JustAudioEngine extends PlaybackEngineBase {
   JustAudioEngine({AudioPlayer? player}) : _player = player ?? AudioPlayer();
 
@@ -75,7 +71,7 @@ class JustAudioEngine extends PlaybackEngineBase {
     }
     mediaToPlay = item;
     queuedToPlay = null;
-    mediaDuration = 0;
+    mediaDuration = Duration.zero;
     _lastPosition = Duration.zero;
     loadingSound();
 
@@ -165,36 +161,40 @@ class JustAudioEngine extends PlaybackEngineBase {
     return status.value;
   }
 
-  /// Seeks back by [milliseconds] and returns the new position.
+  /// Seeks back by [amount], stopping at the start, and returns the new
+  /// position.
   @override
-  num back(int milliseconds) {
-    final target = max(0, _player.position.inMilliseconds - milliseconds);
+  Duration back(Duration amount) {
+    var target = _player.position - amount;
+    if (target < Duration.zero) {
+      target = Duration.zero;
+    }
     setPosition(target);
     return target;
   }
 
-  /// Seeks forward by [milliseconds] and returns the new position.
+  /// Seeks forward by [amount], stopping at the end if the duration is known,
+  /// and returns the new position.
   @override
-  num forward(int milliseconds) {
-    var target = _player.position.inMilliseconds + milliseconds;
+  Duration forward(Duration amount) {
+    var target = _player.position + amount;
     final total = duration();
-    if (total > 0) {
-      target = min(target, total.toInt());
+    if (total > Duration.zero && target > total) {
+      target = total;
     }
     setPosition(target);
     return target;
   }
 
   @override
-  num position() => _player.position.inMilliseconds;
+  Duration position() => _player.position;
 
   @override
-  num duration() =>
-      _player.duration?.inMilliseconds ?? (mediaDuration * 1000).round();
+  Duration duration() => _player.duration ?? mediaDuration;
 
   @override
-  void setPosition(int timeAsMilliseconds) {
-    unawaited(_player.seek(Duration(milliseconds: timeAsMilliseconds)));
+  void setPosition(Duration position) {
+    unawaited(_player.seek(position));
   }
 
   @override
@@ -249,7 +249,7 @@ class JustAudioEngine extends PlaybackEngineBase {
 
   void _handleDuration(Duration? duration) {
     if (duration != null && duration > Duration.zero) {
-      onLoaded(duration.inMilliseconds / 1000);
+      onLoaded(duration);
     }
   }
 
@@ -265,10 +265,7 @@ class JustAudioEngine extends PlaybackEngineBase {
       return;
     }
     _lastPosition = position;
-    onPlaybackProgress(
-      total.inMilliseconds / 1000,
-      position.inMilliseconds / 1000,
-    );
+    onPlaybackProgress(total, position);
   }
 
   void _handlePlayerError(PlayerException e) {

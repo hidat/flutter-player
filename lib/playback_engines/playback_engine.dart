@@ -17,7 +17,7 @@ abstract class PlaybackEngineBase extends PlaybackEngineInterface {
   @protected
   PlaybackMediaItem? queuedToPlay;
   @protected
-  double mediaDuration = 0;
+  Duration mediaDuration = Duration.zero;
   @protected
   bool suspended = false;
   @protected
@@ -93,7 +93,7 @@ abstract class PlaybackEngineBase extends PlaybackEngineInterface {
   }
 
   @protected
-  void onLoaded(double duration) {
+  void onLoaded(Duration duration) {
     mediaDuration = duration;
     _emitStatus(PlaybackStatusType.fileLoaded);
   }
@@ -124,10 +124,9 @@ abstract class PlaybackEngineBase extends PlaybackEngineInterface {
 
   /// Handles the media progress event.
   ///
-  /// [duration] is the media duration and [position] the current position,
-  /// both in seconds.
+  /// [duration] is the media duration and [position] the current position.
   @protected
-  void onPlaybackProgress(double duration, double position) {
+  void onPlaybackProgress(Duration duration, Duration position) {
     suspended = false;
     if (!reallyPlaying) {
       reallyPlaying = true; // If we have activity, then we are really playing....
@@ -135,7 +134,9 @@ abstract class PlaybackEngineBase extends PlaybackEngineInterface {
       _emitStatus(PlaybackStatusType.reallyStarted);
     }
 
-    final percDone = position / duration;
+    final percDone = duration > Duration.zero
+        ? position.inMicroseconds / duration.inMicroseconds
+        : 0.0;
     _playbackProgressController.add(PlaybackProgressEvent(
       source: mediaToPlay?.source,
       position: position,

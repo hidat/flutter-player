@@ -73,7 +73,7 @@ class PlaybackService {
         var itp = itemsToPlay.first.getMediaToPlay().first;
         var urls = itp.playback?.url;
         if (urls != null) {
-          var mi = PlaybackMediaItem(urls, itp, duration: itp.duration.toDouble());
+          var mi = PlaybackMediaItem(urls, itp, duration: Duration(seconds: itp.duration));
           _playbackEngine.play(mi);
         }
       }

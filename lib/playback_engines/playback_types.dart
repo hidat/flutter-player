@@ -30,7 +30,7 @@ enum PlaybackErrorType {
   final int value;
 }
 
-/// `HuiPlaybackProgressEvent`. [position] and [duration] are in seconds.
+/// `HuiPlaybackProgressEvent`. [percDone] is a fraction from 0.0 to 1.0.
 class PlaybackProgressEvent {
   const PlaybackProgressEvent({
     required this.source,
@@ -40,8 +40,8 @@ class PlaybackProgressEvent {
   });
 
   final Object? source;
-  final double position;
-  final double duration;
+  final Duration position;
+  final Duration duration;
   final double percDone;
 }
 
@@ -81,7 +81,7 @@ class PlaybackErrorEvent {
 class PlaybackMediaItem(
   final List<String> urls,
   final Object? source, {
-  var double? duration,
+  var Duration? duration,
   var DateTime? expiresAt,
 }) {
   DateTime? startedAt;
@@ -113,15 +113,15 @@ abstract class PlaybackEngineInterface {
 
   int playbackStatus();
 
-  num back(int milliseconds);
+  Duration back(Duration amount);
 
-  num forward(int milliseconds);
+  Duration forward(Duration amount);
 
-  num position();
+  Duration position();
 
-  num duration();
+  Duration duration();
 
-  void setPosition(int timeAsMilliseconds);
+  void setPosition(Duration position);
 
   void setPlaybackRate(num rate);
 
