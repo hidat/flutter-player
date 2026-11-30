@@ -59,7 +59,7 @@ class PlayerSession(
     if (ss != null) {
       skipStatus = SkipStatus.fromJson(ss);
     }
-    var itpList = json['_itemsToPlay'] as List<Map<String, Object?>>?;
+    var itpList = json['_itemsToPlay'] as List<dynamic>?;
     if (itpList != null) {
       itemsToPlay = PlayerItemToPlay.addListFromJson(itpList);
     }

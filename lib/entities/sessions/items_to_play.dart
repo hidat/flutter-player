@@ -36,7 +36,15 @@ class PlaybackInfo({
   /// Only `duration` and `url` are exposed by the API.
   PlaybackInfo loadFromJson(Map<String, Object?> json) {
     duration = ApiResource.parseDouble(json['duration']);
-    url = (json['url'] as List<dynamic>?)?.map((e) => e.toString()).toList();
+    mediaItemId = json['mediaItemId'] as int?;
+    url = [];
+    var urlJson = json['url'] as List<dynamic>?;
+    if (urlJson != null && urlJson.isNotEmpty) {
+      for(var jUrl in urlJson) {
+        url!.add(jUrl as String);
+      }
+    }
+    //url = (json['url'] as List<dynamic>?)?.map((e) => e.toString()).toList();
     return this;
   }
 }
@@ -63,10 +71,11 @@ abstract class PlayerItemToPlay(final String uid, {
     host = rawHost != null ? Host.fromJson(rawHost) : null;
   }
 
-  static List<PlayerItemToPlay> addListFromJson(List<Map<String, Object?>>? rawList) {
+  static List<PlayerItemToPlay> addListFromJson(List<dynamic>? rawList) {
     List<PlayerItemToPlay> items = [];
-    if (rawList != null) {
-      for (var json in rawList) {
+    if (rawList != null && rawList.isNotEmpty) {
+      for (var dJson in rawList) {
+        var json = dJson as Map<String, Object?>;
         var type = json['_type'] as String?;
         var uid = json['uid'] as String?;
         if (type != null && uid != null) {
@@ -113,7 +122,7 @@ class MediaToPlay extends PlayerItemToPlay {
   factory MediaToPlay.fromJson(Map<String, Object?> json) {
     var uid = json['uid'] as String?;
     if (uid != null) {
-      MediaToPlay(uid).loadFromJson(json);
+      return  MediaToPlay(uid).loadFromJson(json);
     }
     throw FormatException('No UID provided for MediaToPlay');
   }
@@ -197,7 +206,7 @@ class SegmentToPlay extends PlayerItemToPlay {
   factory SegmentToPlay.fromJson(Map<String, Object?> json) {
     var uid = json['uid'] as String?;
     if (uid != null) {
-      SegmentToPlay(uid).loadFromJson(json);
+      return SegmentToPlay(uid).loadFromJson(json);
     }
     throw FormatException('No UID provided for SegmentToPlay');
   }

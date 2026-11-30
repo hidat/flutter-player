@@ -6,7 +6,7 @@ import 'package:flutter_timezone/timezone_info.dart';
 
 class PlaybackSessionManager(ApiConfig apiConfig)
     extends ResourceEndpoint<PlayerSession> {
-  this : super(apiConfig, PlayerSession.new, 'sessions');
+  this : super(apiConfig, PlayerSession.new, 'sessions', defaultIncludes: 'items_to_play,current_path,current_state,skip_status');
 
   Future<PlayerSession?> createSession(
       String stationId,

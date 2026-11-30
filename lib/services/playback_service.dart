@@ -1,5 +1,7 @@
 
 import 'package:flutter_player/entities/sessions/player_session.dart';
+import 'package:flutter_player/playback_engines/just_audio_engine.dart';
+import 'package:flutter_player/playback_engines/playback_types.dart';
 import 'package:flutter_player/resources/api/api_config.dart';
 import 'package:flutter_player/resources/playback_session_manager.dart';
 import 'package:flutter_player/services/instance_service.dart';
@@ -22,6 +24,7 @@ class PlaybackService {
 
   final _instanceService = InstanceService();
   final _sessionManager = PlaybackSessionManager(ApiConfig(SplixerConfig().api.host, scheme: SplixerConfig().api.scheme, rootPath: SplixerConfig().api.rootPath, jsonIdField: 'sessionId'));
+  final _playbackEngine = JustAudioEngine();
   String? _sessionId;
 
   /// Loads the current sessionId from preferences
@@ -65,6 +68,15 @@ class PlaybackService {
     }
     if (session != null) {
       _loadSession(session);
+      var itemsToPlay = session.itemsToPlay;
+      if (itemsToPlay != null && itemsToPlay.isNotEmpty) {
+        var itp = itemsToPlay.first.getMediaToPlay().first;
+        var urls = itp.playback?.url;
+        if (urls != null) {
+          var mi = PlaybackMediaItem(urls, itp, duration: itp.duration.toDouble());
+          _playbackEngine.play(mi);
+        }
+      }
     }
 
     return session;
@@ -76,6 +88,7 @@ class PlaybackService {
   /// * If content is included, add's it to the internal queue so the playback service to start playing it?
   Future<void> _loadSession(PlayerSession session) async {
     if (_sessionId == null || session.uid != _sessionId) {
+      _sessionId = session.uid;
       await _saveSessionId(session.uid);
     }
     if (session.itemsToPlay != null) {
