@@ -6,6 +6,7 @@ import 'package:flutter_player/playback_engines/playback_types.dart';
 import 'package:just_audio/just_audio.dart';
 
 /// A [PlaybackEngineBase] backed by a `just_audio` [AudioPlayer].
+/// Originally Claude generated.
 ///
 /// The base class's `on*` handlers are driven by the player's streams rather
 /// than by the control methods, so state changes made outside this class
@@ -69,7 +70,7 @@ class JustAudioEngine extends PlaybackEngineBase {
   }
 
   Future<void> _load(PlaybackMediaItem item, int generation) async {
-    if (playing.value) {
+    if (playing) {
       onStopped(); // The current item is being replaced before it finished.
     }
     mediaToPlay = item;
@@ -124,7 +125,7 @@ class JustAudioEngine extends PlaybackEngineBase {
   void stop() {
     _playGeneration++; // Cancel any load in progress.
     _loadingSource = false;
-    if (playing.value || mediaToPlay != null) {
+    if (playing || mediaToPlay != null) {
       onStopped();
     }
     unawaited(_player.stop());
@@ -132,8 +133,8 @@ class JustAudioEngine extends PlaybackEngineBase {
 
   @override
   void togglePlayback() {
-    if (playing.value) {
-      paused.value ? resume() : pause();
+    if (playing) {
+      paused ? resume() : pause();
     } else {
       final media = mediaToPlay;
       if (media != null) {
@@ -145,16 +146,16 @@ class JustAudioEngine extends PlaybackEngineBase {
   @override
   int playbackStatus() {
     final PlaybackStatusType status;
-    if (playbackStartError.value) {
+    if (playbackStartError) {
       status = PlaybackStatusType.error;
-    } else if (!playing.value) {
+    } else if (!playing) {
       status = switch (_player.processingState) {
         ProcessingState.loading ||
         ProcessingState.buffering => PlaybackStatusType.loading,
         ProcessingState.completed => PlaybackStatusType.finished,
         _ => PlaybackStatusType.stopped,
       };
-    } else if (paused.value) {
+    } else if (paused) {
       status = PlaybackStatusType.paused;
     } else if (reallyPlaying) {
       status = PlaybackStatusType.reallyStarted;
@@ -209,7 +210,7 @@ class JustAudioEngine extends PlaybackEngineBase {
 
   @override
   void resume() {
-    if (playing.value && paused.value) {
+    if (playing && paused) {
       _startPlayer();
     }
   }
@@ -226,13 +227,13 @@ class JustAudioEngine extends PlaybackEngineBase {
 
   void _handlePlayingChanged(bool isPlaying) {
     if (isPlaying) {
-      if (!playing.value) {
+      if (!playing) {
         onPlay();
-      } else if (paused.value) {
+      } else if (paused) {
         onResumed();
       }
-    } else if (playing.value && !paused.value) {
-      // onStopped, onFinished and handleError clear playing.value first, so
+    } else if (playing && !paused) {
+      // onStopped, onFinished and handleError clear playing first, so
       // only a real pause gets here.
       onPaused();
     }
@@ -241,7 +242,7 @@ class JustAudioEngine extends PlaybackEngineBase {
   void _handleProcessingState(ProcessingState state) {
     // just_audio leaves `playing` true on completion, so this is the only
     // signal that the item played through.
-    if (state == ProcessingState.completed && playing.value) {
+    if (state == ProcessingState.completed && playing) {
       onFinished();
     }
   }
@@ -256,8 +257,8 @@ class JustAudioEngine extends PlaybackEngineBase {
     // Only report progress while the position actually moves, which is what
     // the base class treats as "really playing".
     final total = _player.duration;
-    if (!playing.value ||
-        paused.value ||
+    if (!playing ||
+        paused ||
         total == null ||
         total <= Duration.zero ||
         position == _lastPosition) {

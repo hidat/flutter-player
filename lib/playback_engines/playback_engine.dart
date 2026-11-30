@@ -8,7 +8,7 @@ import 'playback_types.dart';
 ///
 /// Concrete engines implement the [PlaybackEngineBase] methods and call the
 /// `on*` handlers from their underlying player's events. Angular signals are
-/// translated to [ValueNotifier]s and RxJS subjects to broadcast streams.
+/// translated to read-only getters and RxJS subjects to broadcast streams.
 abstract class PlaybackEngineBase extends PlaybackEngineInterface {
   @protected
   bool reallyPlaying = false;
@@ -31,9 +31,13 @@ abstract class PlaybackEngineBase extends PlaybackEngineInterface {
   @protected
   int wpFailSafeCount = 0;
 
-  final playing = ValueNotifier<bool>(false);
-  final paused = ValueNotifier<bool>(false);
-  final playbackStartError = ValueNotifier<bool>(false);
+  bool _playing = false;
+  bool _paused = false;
+  bool _playbackStartError = false;
+
+  bool get playing => _playing;
+  bool get paused => _paused;
+  bool get playbackStartError => _playbackStartError;
 
   final _playbackStatusController =
   StreamController<PlaybackStatusEvent>.broadcast();
@@ -53,8 +57,8 @@ abstract class PlaybackEngineBase extends PlaybackEngineInterface {
   void _emitStatus(PlaybackStatusType eventId, {PlaybackErrorType? errorType}) {
     _playbackStatusController.add(PlaybackStatusEvent(
       source: mediaToPlay?.source,
-      playing: playing.value,
-      paused: paused.value,
+      playing: _playing,
+      paused: _paused,
       reallyPlaying: reallyPlaying,
       errorType: errorType,
       eventId: eventId,
@@ -63,10 +67,10 @@ abstract class PlaybackEngineBase extends PlaybackEngineInterface {
 
   @protected
   void onPlay() {
-    playing.value = true;
+    _playing = true;
     reallyPlaying = false;
     suspended = false;
-    paused.value = false;
+    _paused = false;
     wpFailSafeCount = 0;
     // Are we starting or resuming
     if (queuedToPlay != null) {
@@ -83,7 +87,7 @@ abstract class PlaybackEngineBase extends PlaybackEngineInterface {
 
   @protected
   void onPaused() {
-    paused.value = true;
+    _paused = true;
     wpFailSafeCount = 0;
     _emitStatus(PlaybackStatusType.paused);
   }
@@ -96,24 +100,24 @@ abstract class PlaybackEngineBase extends PlaybackEngineInterface {
 
   @protected
   void onResumed() {
-    paused.value = false;
+    _paused = false;
     _emitStatus(PlaybackStatusType.resumed);
   }
 
   @protected
   void onStopped() {
-    playing.value = false;
+    _playing = false;
     reallyPlaying = false;
-    paused.value = false;
+    _paused = false;
     mediaToPlay?.markFinished(playedThrough: false);
     _emitStatus(PlaybackStatusType.stopped);
   }
 
   @protected
   void onFinished() {
-    playing.value = false;
+    _playing = false;
     reallyPlaying = false;
-    paused.value = false;
+    _paused = false;
     mediaToPlay?.markFinished();
     _emitStatus(PlaybackStatusType.finished);
   }
@@ -127,7 +131,7 @@ abstract class PlaybackEngineBase extends PlaybackEngineInterface {
     suspended = false;
     if (!reallyPlaying) {
       reallyPlaying = true; // If we have activity, then we are really playing....
-      playbackStartError.value = false;
+      _playbackStartError = false;
       _emitStatus(PlaybackStatusType.reallyStarted);
     }
 
@@ -142,20 +146,20 @@ abstract class PlaybackEngineBase extends PlaybackEngineInterface {
 
   @protected
   void loadingSound() {
-    playing.value = false;
+    _playing = false;
     reallyPlaying = false;
-    paused.value = false;
+    _paused = false;
     _emitStatus(PlaybackStatusType.loading);
   }
 
   @protected
   void handleError(PlaybackErrorType type, String msg) {
     wpFailSafeCount = 0;
-    playing.value = false;
+    _playing = false;
     reallyPlaying = false;
-    paused.value = false;
+    _paused = false;
     if (type == PlaybackErrorType.playback) {
-      playbackStartError.value = true;
+      _playbackStartError = true;
     }
     _emitStatus(PlaybackStatusType.error, errorType: type);
     _playbackErrorController.add(PlaybackErrorEvent(
@@ -170,21 +174,18 @@ abstract class PlaybackEngineBase extends PlaybackEngineInterface {
     return PlaybackStatusEvent(
       eventId: PlaybackStatusType.fileLoaded,
       source: mediaToPlay?.source,
-      playing: playing.value,
-      paused: paused.value,
+      playing: _playing,
+      paused: _paused,
       reallyPlaying: reallyPlaying,
     );
   }
 
-  /// Closes the streams and notifiers. Not in the TypeScript original, which
+  /// Closes the streams. Not in the TypeScript original, which
   /// relied on garbage collection.
   @mustCallSuper
   void dispose() {
     _playbackStatusController.close();
     _playbackErrorController.close();
     _playbackProgressController.close();
-    playing.dispose();
-    paused.dispose();
-    playbackStartError.dispose();
   }
 }
