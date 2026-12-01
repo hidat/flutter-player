@@ -30,6 +30,32 @@ enum PlaybackErrorType {
   final int value;
 }
 
+/// Notices from the playback services meant for the UI (`PSNotificationTypes`).
+enum PlaybackNotificationType {
+  info,
+  error,
+  loadError,
+  playbackError,
+  outOfContent, // Tried to get more content from the server, couldn't, and are now silent
+  almostOutOfContent, // Out of content but still playing, so don't interrupt
+  mixPlayedOut, // Played the last media item in the mix, and are now silent
+  outOfSkips,
+  mixLoading,
+  mixLoaded,
+  mixStarted,
+  firstMixStarted,
+  schedulingItemChanged,
+}
+
+/// A notice for the UI (`PSNotification`).
+class PlaybackNotification {
+  const PlaybackNotification(this.type, this.message, {this.data});
+
+  final PlaybackNotificationType type;
+  final String message;
+  final Map<String, Object?>? data;
+}
+
 /// `HuiPlaybackProgressEvent`. [percDone] is a fraction from 0.0 to 1.0.
 class PlaybackProgressEvent {
   const PlaybackProgressEvent({

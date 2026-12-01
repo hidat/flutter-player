@@ -15,6 +15,7 @@ class Mix(
   var String? categoryCode,
   var String? mediaType,
   var String? hostName,
+  var String? sourceType,
   var bool hasPlaylist = true,
   var bool displayShow = true,
   var bool displayHost = true,
@@ -44,6 +45,7 @@ class Mix(
     categoryCode = json['category_code'] as String?;
     mediaType = json['media_type'] as String?;
     hostName = json['host_name'] as String?;
+    sourceType = json['source_type'] as String?;
     broadcastedAt = ApiResource.parseDate(json['broadcasted_at']);
 
     // Properties with defaults
@@ -83,6 +85,7 @@ class Mix(
     'category_code': categoryCode,
     'media_type': mediaType,
     'host_name': hostName,
+    'source_type': sourceType,
     'broadcasted_at': broadcastedAt?.toIso8601String(),
     'display_host': displayHost,
     'display_show': displayShow,

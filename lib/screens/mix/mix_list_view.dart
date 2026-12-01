@@ -27,11 +27,7 @@ class const MixListView(final Mix item, {final canPlay = true, super.key})
   FutureOr<bool> _playMix() async {
     if (canPlay) {
       var playbackService = PlaybackService();
-      var session = await playbackService.playMix(item);
-      if (session != null) {
-        print('Session started ${session.sessionId}');
-        return true;
-      }
+      return playbackService.playMix(item, eventSource: 'mix_list');
     }
     return false;
   }

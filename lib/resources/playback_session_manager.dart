@@ -84,7 +84,7 @@ class PlaybackSessionManager(ApiConfig apiConfig)
     var payload = {
       'seconds_listened': secondsListened,
     };
-    return putOne(payload, prePath: sessionId, postPath: 'seconds_listened', includes: '');
+    return putOne(payload, prePath: sessionId, postPath: 'listen_time', includes: '');
   }
 
   /// Mark Content Played
@@ -112,6 +112,29 @@ class PlaybackSessionManager(ApiConfig apiConfig)
       'content_log_id': contentLogId,
     };
     return putOne(payload, prePath: sessionId, postPath: 'content_skipped', includes: 'skip_status');
+  }
+
+  /// Go to Next Mix
+  ///
+  /// Asks the API to move the session on to another mix, chosen by
+  /// [autoPlayMode] (a `PlayerAutoPlayModes` value). Used when the current
+  /// mix runs out of content and nothing is queued.
+  Future<PlayerSession?> gotoNextMix(
+      String instanceId,
+      String sessionId,
+      int autoPlayMode,
+      String includes
+      ) async {
+    // Get the local timezone
+    final now = DateTime.now();
+    final TimezoneInfo currentTimeZone = await FlutterTimezone.getLocalTimezone();
+    var payload = {
+      'instance_id': instanceId,
+      'tz': currentTimeZone.identifier,
+      'tz_offset': now.timeZoneOffset.inMinutes,
+      'auto_mode': autoPlayMode,
+    };
+    return putOne(payload, prePath: sessionId, postPath: 'goto_next_mix', includes: includes);
   }
 
   /* Not implemented yet:
