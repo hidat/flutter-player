@@ -1,5 +1,6 @@
 import 'package:flutter_player/entities/branded_tag.dart';
 import 'package:flutter_player/entities/station.dart';
+import 'package:flutter_player/interfaces/player_types.dart';
 import 'package:flutter_player/resources/station_manager.dart';
 import 'package:flutter_player/services/instance_service.dart';
 import 'package:flutter_player/services/playback_service.dart';
@@ -40,6 +41,7 @@ class StationService {
   List<Mix>? _featuredMixes;
   List<Mix>? _genres;
   List<BrandedTag>? _curatedMixes;
+  PlayerAutoPlayModes defaultAutoPlayMode = PlayerAutoPlayModes.nextBroadcast;   //@TODO: initialize
 
   /********* Safe Getters *****************************************************/
 
@@ -124,12 +126,13 @@ class StationService {
             prefs.setString('listener_id', instanceService.listenerId!);
           }
         }
+        // Need to set loaded before initializing the station service, as it access the station and instance services.
+        _isLoaded = true;
         // Load session
         var playbackService = PlaybackService();
         await playbackService.load();
-        _isLoaded = true;
-        _isLoading = false;
       }
+      _isLoading = false;
     }
   }
 

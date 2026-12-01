@@ -1,3 +1,4 @@
+import 'package:flutter_player/interfaces/player_types.dart';
 import 'package:flutter_player/resources/api/resource.dart';
 
 import 'program.dart';
@@ -106,6 +107,6 @@ class Mix(
 
   /// Returns true if this is a broadcast archive mix
   bool get isBroadcastArchive {
-    return mediaType != null && mediaType == 'BroadcastArchive';
+    return mediaType != null && mediaType == MixMediaType.broadcastArchive;
   }
 }
