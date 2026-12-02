@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_player/interfaces/event_tracker_interface.dart';
 import 'package:flutter_player/playback_engines/just_audio_engine.dart';
 import 'package:flutter_player/playback_engines/playback_types.dart';
@@ -10,13 +11,11 @@ import 'package:flutter_player/services/playback_session_queue.dart';
 import 'package:flutter_player/services/station_service.dart';
 
 import '../entities/mix.dart';
-import 'splixer_config.dart';
 
 class PlaybackService {
-  final _stationId = SplixerConfig().stationId;
-
   // Singleton
   PlaybackService._internal();
+
 
   static final PlaybackService _singleton = PlaybackService._internal();
 
@@ -28,7 +27,7 @@ class PlaybackService {
   var _isLoading = false;
   final _stationService = StationService();
   final _instanceService = InstanceService();
-  final _playbackEngine = JustAudioEngine();
+  final _playerEngine = JustAudioEngine();
   final _eventTrackerService = EventTrackerService();
   PlaybackSessionQueue? _sessionQueue;
   PlaybackProgressMonitor? _progressMonitor;
@@ -37,7 +36,7 @@ class PlaybackService {
       StreamController<PlaybackNotification>.broadcast();
 
   /// Notices for the UI from the session queue and the progress monitor.
-  Stream<PlaybackNotification> get notifications =>
+  Stream<PlaybackNotification> get playbackNotifications =>
       _notificationController.stream;
 
   /// Loads the current sessionId from preferences
@@ -49,15 +48,14 @@ class PlaybackService {
         var sessionQueue = PlaybackSessionQueue(
           _stationService.stationId,
           _instanceService.instanceId!,
-          _playbackEngine,
+          _playerEngine,
           _eventTrackerService,
+          _handleNotification,
           defaultAutoPlayMode: _stationService.defaultAutoPlayMode,
         );
         await sessionQueue.load();
         var progressMonitor =
-            PlaybackProgressMonitor(_playbackEngine, sessionQueue);
-        sessionQueue.notifications.listen(_notificationController.add);
-        progressMonitor.notifications.listen(_notificationController.add);
+            PlaybackProgressMonitor(_playerEngine, sessionQueue, _handleNotification);
         _sessionQueue = sessionQueue;
         _progressMonitor = progressMonitor;
       } else {
@@ -75,18 +73,28 @@ class PlaybackService {
   ///
   /// Returns true once the mix's content is queued and playback has started.
   Future<bool> playMix(Mix mix, {String eventSource = 'player'}) async {
-    print('Starting playback of ${mix.safeName}');
+    debugPrint('Starting playback of ${mix.safeName}');
     assert(_isLoaded);
     return _sessionQueue!
         .playMix(mix, EventTrackerContext(eventSource: eventSource));
   }
 
+  /// Handle Playback Notifications
+  ///
+  /// This does two things:
+  ///  * Broadcasts the notification to anybody that is listening on
+  _handleNotification(PlaybackNotification notification) {
+    _notificationController.add(notification);
+    debugPrint("${notification.type} - ${notification.message}");
+  }
   /// Stops listening to the engine and releases the session queue.
   void dispose() {
     _progressMonitor?.dispose();
     _sessionQueue?.dispose();
+    _playerEngine.dispose();
     _progressMonitor = null;
     _sessionQueue = null;
+
   }
 
   /********** Helpers *********************************************************/

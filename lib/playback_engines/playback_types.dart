@@ -43,18 +43,19 @@ enum PlaybackNotificationType {
   mixLoading,
   mixLoaded,
   mixStarted,
-  firstMixStarted,
+  firstAudioStarted,  // Fired the first time that audio starts playing
   schedulingItemChanged,
 }
 
-/// A notice for the UI (`PSNotification`).
-class PlaybackNotification {
-  const PlaybackNotification(this.type, this.message, {this.data});
+/// Notification coming out of the PlaybackService.
+/// This will player status/errors as well as changes to content
+class PlaybackNotification(
+  final PlaybackNotificationType type, {
+  final String? message,
+  final Object? data,
+}) {}
 
-  final PlaybackNotificationType type;
-  final String message;
-  final Map<String, Object?>? data;
-}
+
 
 /// `HuiPlaybackProgressEvent`. [percDone] is a fraction from 0.0 to 1.0.
 class PlaybackProgressEvent {

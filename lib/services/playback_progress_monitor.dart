@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_player/entities/sessions/content_to_play.dart';
 import 'package:flutter_player/entities/sessions/items_to_play.dart';
 import 'package:flutter_player/playback_engines/playback_engine.dart';
@@ -15,9 +16,9 @@ import 'package:flutter_player/services/playback_session_queue.dart';
 /// changes.
 ///
 /// Translated from player-services `playback-progress-monitor.ts`. The
-/// abstract `rtNotify` hook became the [notifications] stream.
+/// abstract `rtNotify` hook notifyChange callback.
 class PlaybackProgressMonitor {
-  PlaybackProgressMonitor(this.playerEngine, this.sessionQueue) {
+  PlaybackProgressMonitor(this.playerEngine, this.sessionQueue, this.notifyChange) {
     _subscriptions
       ..add(playerEngine.playbackStatusStream.listen(_playbackStatusUpdated))
       ..add(playerEngine.playbackErrorStream.listen(_playbackErrorEncountered))
@@ -29,14 +30,9 @@ class PlaybackProgressMonitor {
 
   final PlaybackEngineBase playerEngine;
   final PlaybackSessionQueue sessionQueue;
+  final void Function(PlaybackNotification) notifyChange;
 
   final _subscriptions = <StreamSubscription<Object?>>[];
-  final _notificationController =
-      StreamController<PlaybackNotification>.broadcast();
-
-  /// Notices for the UI (the TypeScript `rtNotify` hook).
-  Stream<PlaybackNotification> get notifications =>
-      _notificationController.stream;
 
   /// Consecutive load errors after which the monitor stops skipping ahead.
   static const _maxLoadErrors = 10;
@@ -71,13 +67,12 @@ class PlaybackProgressMonitor {
   /// The scheduling item (show or segment) playing.
   PlayerItemToPlay? get currentItemPlaying => _currentItemPlaying;
 
-  /// Stops listening to the engine and closes [notifications].
+  /// Stops listening to the player engine.
   void dispose() {
     for (final subscription in _subscriptions) {
       unawaited(subscription.cancel());
     }
     _subscriptions.clear();
-    _notificationController.close();
   }
 
   void _playbackStatusUpdated(PlaybackStatusEvent playbackStatus) {
@@ -87,10 +82,10 @@ class PlaybackProgressMonitor {
       case PlaybackStatusType.started:
         if (!_firstPlayStarted) {
           _firstPlayStarted = true;
-          _notify(PlaybackNotificationType.firstMixStarted,
-              'Content started playing.');
+          _notify(PlaybackNotificationType.firstAudioStarted,
+              message: 'Content started playing.');
         }
-        sessionQueue.notifyPlaybackStarted();
+        sessionQueue.handlePlaybackStarted();
 
       case PlaybackStatusType.finished:
         _updateListeningTime();
@@ -99,7 +94,7 @@ class PlaybackProgressMonitor {
         // Cleared so the next file's first content isn't reported as a
         // change from this one.
         _currentContentPlaying = null;
-        sessionQueue.notifyContentChanged(null, contentPlayed, mediaToPlay);
+        sessionQueue.handleContentChanged(null, contentPlayed, mediaToPlay);
 
         if (mediaToPlay != null && mediaToPlay.lastItem) {
           sessionQueue.outOfContent(GotoNextSource.mixPlayedOut);
@@ -118,7 +113,7 @@ class PlaybackProgressMonitor {
             schedulingItem.uid != _currentItemPlaying?.uid) {
           _currentItemPlaying = schedulingItem;
           _notify(PlaybackNotificationType.schedulingItemChanged,
-              'New Scheduling Item: ${schedulingItem.uid}');
+              message: 'New Scheduling Item: ${schedulingItem.uid}');
         }
 
       default:
@@ -162,45 +157,45 @@ class PlaybackProgressMonitor {
         // First content started
         newContent.startedAt = DateTime.now();
         _currentContentPlaying = newContent;
-        sessionQueue.notifyContentChanged(newContent, null, mediaToPlay);
+        sessionQueue.handleContentChanged(newContent, null, mediaToPlay);
       } else if (newContent.uid != current.uid) {
         // Content changed
         final now = DateTime.now();
         current.finishedAt = now;
         newContent.startedAt = now;
         _currentContentPlaying = newContent;
-        sessionQueue.notifyContentChanged(newContent, current, mediaToPlay);
+        sessionQueue.handleContentChanged(newContent, current, mediaToPlay);
       }
     } else if (current != null) {
       // Content finished
-      print('${current.uid} finished playing.');
+      debugPrint('${current.uid} finished playing.');
       current.finishedAt = DateTime.now();
       _currentContentPlaying = null;
-      sessionQueue.notifyContentChanged(null, current, mediaToPlay);
+      sessionQueue.handleContentChanged(null, current, mediaToPlay);
     }
   }
 
   void _playbackErrorEncountered(PlaybackErrorEvent error) {
-    print('Playback error: ${error.errorType.name} - ${error.message}');
+    debugPrint('Playback error: ${error.errorType.name} - ${error.message}');
     switch (error.errorType) {
       case PlaybackErrorType.load:
         _loadErrorCount++;
         if (_loadErrorCount < _maxLoadErrors) {
-          print('Load error, skipping: $_loadErrorCount');
+          debugPrint('Load error, skipping: $_loadErrorCount');
           sessionQueue.gotoNextMediaToPlay(GotoNextSource.contentLoaded,
               startPlaying: true);
         } else {
           _notify(PlaybackNotificationType.loadError,
-              'Unable to find tracks to play.');
+              message: 'Unable to find tracks to play.');
         }
 
       case PlaybackErrorType.playback:
         _notify(PlaybackNotificationType.playbackError,
-            'Your device stopped playback from starting, please press the play button to start playback.');
+            message: 'Your device stopped playback from starting, please press the play button to start playback.');
 
       default:
         _notify(PlaybackNotificationType.info,
-            'There was an error encountered.');
+            message: 'There was an error encountered.');
     }
   }
 
@@ -214,9 +209,8 @@ class PlaybackProgressMonitor {
     }
   }
 
-  void _notify(PlaybackNotificationType type, String message) {
-    if (!_notificationController.isClosed) {
-      _notificationController.add(PlaybackNotification(type, message));
-    }
+  void _notify(PlaybackNotificationType type, {String? message, Object? data}) {
+    var msg = PlaybackNotification(type, message: message, data: data);
+    notifyChange(msg);
   }
 }
