@@ -1,6 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:flutter_player/screens/program/program_list_page.dart';
-import 'package:flutter_player/services/station_service.dart';
+import '../hosts/host_list_page.dart';
+import '../programs/program_list_page.dart';
+import '../../services/station_service.dart';
 
 class StationLibraryPage extends StatelessWidget {
   StationLibraryPage({super.key});
@@ -21,6 +22,15 @@ class StationLibraryPage extends StatelessWidget {
                   station.defaultPrograms,
                   title: 'Broadcast Programs',
                 ),
+              ),
+            ),
+          }
+        else if (browserPage == 'hosts')
+          {
+            Navigator.of(context).push(
+              CupertinoPageRoute(
+                title: 'Hosts',
+                builder: (context) => HostListPage(station.hosts),
               ),
             ),
           }

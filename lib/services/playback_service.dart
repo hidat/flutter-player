@@ -45,30 +45,34 @@ class PlaybackService {
     if (!(_isLoaded || _isLoading)) {
       _isLoaded = false;
       _isLoading = true;
-      if (_instanceService.instanceId != null) {
-        var sessionQueue = PlaybackSessionQueue(
-          _stationService.stationId,
-          _instanceService.instanceId!,
-          _playerEngine,
-          _eventTrackerService,
-          _handleNotification,
-          defaultAutoPlayMode: _stationService.defaultAutoPlayMode,
-        );
-        await sessionQueue.load();
-        var progressMonitor = PlaybackProgressMonitor(
-          _playerEngine,
-          sessionQueue,
-          _handleNotification,
-        );
-        _sessionQueue = sessionQueue;
-        _progressMonitor = progressMonitor;
-      } else {
-        throw StateError(
-          'Playback Service loaded before instance loaded/created!',
-        );
+      try {
+        if (_instanceService.instanceId != null) {
+          var sessionQueue = PlaybackSessionQueue(
+            _stationService.stationId,
+            _instanceService.instanceId!,
+            _playerEngine,
+            _eventTrackerService,
+            _handleNotification,
+            defaultAutoPlayMode: _stationService.defaultAutoPlayMode,
+          );
+          await sessionQueue.load();
+          var progressMonitor = PlaybackProgressMonitor(
+            _playerEngine,
+            sessionQueue,
+            _handleNotification,
+          );
+          _sessionQueue = sessionQueue;
+          _progressMonitor = progressMonitor;
+        } else {
+          throw StateError(
+            'Playback Service loaded before instance loaded/created!',
+          );
+        }
+        _isLoaded = true;
+      } finally {
+        // Cleared on failure too, so a later call can retry.
+        _isLoading = false;
       }
-      _isLoaded = true;
-      _isLoading = false;
     }
   }
 

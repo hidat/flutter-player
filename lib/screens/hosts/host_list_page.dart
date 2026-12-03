@@ -1,11 +1,11 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:flutter_player/entities/program.dart';
-import 'package:flutter_player/screens/program/load_program_view.dart';
+import '../../entities/host.dart';
+import 'load_host_view.dart';
 
-class const ProgramListPage(
-  final List<Program> items, {
+class const HostListPage(
+  final List<Host> items, {
   super.key,
-  final String title = "Shows",
+  final String title = "Hosts",
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -14,7 +14,6 @@ class const ProgramListPage(
       child: CustomScrollView(
         slivers: [
           CupertinoSliverNavigationBar(largeTitle: Text(title)),
-          //SliverList.list(children: _buildListItems()),
           SliverList.separated(
             itemCount: items.length,
             itemBuilder: (BuildContext context, int index) {
@@ -29,7 +28,7 @@ class const ProgramListPage(
                 onTap: () => Navigator.of(context).push(
                   CupertinoPageRoute(
                       title: item.safeName,
-                      builder: (context) => LoadProgramView(item.uid)
+                      builder: (context) => LoadHostView(item.uid)
                   )
                 )
               );
@@ -47,10 +46,10 @@ class const ProgramListPage(
     );
   }
 
-  /// The program's image if it has one, otherwise the default icon.
+  /// The host's image if it has one, otherwise the default icon.
   /// The icon also shows while the image loads, and if it fails to load.
-  Widget _buildLeading(Program item) {
-    const fallback = Icon(CupertinoIcons.music_albums, weight: 900, size: 24);
+  Widget _buildLeading(Host item) {
+    const fallback = Icon(CupertinoIcons.person, weight: 900, size: 24);
     final imageUrl = item.imageUrl;
     if (imageUrl == null || imageUrl.isEmpty) {
       return fallback;

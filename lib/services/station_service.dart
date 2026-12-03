@@ -53,6 +53,7 @@ class StationService {
     throw StateError('Station service access before initialization');
   }
 
+  /// Returns all the station's hosts
   List<Host> get hosts {
     return _defaultHosts ?? [];
   }
@@ -91,48 +92,56 @@ class StationService {
   Future<void> load() async {
     if (! (_isLoaded || _isLoading)) {
       _isLoading = true;
-      // Lets try and pull instance/listener/session id's from local storage
-      // NOTE: In development, not preserved across restarts as the browser port changes!
-      final prefs = await SharedPreferences.getInstance();
-      var instanceId = prefs.getString('instance_id');
-      var listenerId = prefs.getString('listener_id');
+      try {
+        // Lets try and pull instance/listener/session id's from local storage
+        // NOTE: In development, not preserved across restarts as the browser port changes!
+        final prefs = await SharedPreferences.getInstance();
+        var instanceId = prefs.getString('instance_id');
+        var listenerId = prefs.getString('listener_id');
 
-      final station = await _stationManager.getOne(_stationId);
-      if (station != null) {
-        _station = station;
-        _defaultHosts = station.hosts;
-        _defaultPrograms = station.programs;
-        _defaultMixes = station.mixes;
-        _featuredMixes = station.featuredMixes;
-        _recentMixes = station.recentMixes;
-        _genres = station.genres;
-        _curatedMixes = station.curatedMixes;
+        final station = await _stationManager.getOne(_stationId);
+        if (station != null) {
+          _station = station;
+          _defaultHosts = station.hosts;
+          _defaultPrograms = station.programs;
+          _defaultMixes = station.mixes;
+          _featuredMixes = station.featuredMixes;
+          _recentMixes = station.recentMixes;
+          _genres = station.genres;
+          _curatedMixes = station.curatedMixes;
 
-        // Load/create instance
-        var instanceService = InstanceService();
-        var instanceLoaded = false;
-        if (instanceId != null) {
-          print('Loading instance: $instanceId');
-          instanceLoaded = await instanceService.loadInstance(instanceId, listenerId: listenerId);
-        } else {
-          instanceLoaded = await instanceService.createInstance();
-        }
-        if (instanceLoaded) {
-          if (instanceService.instanceId != null && (instanceId == null || instanceId != instanceService.instanceId)) {
-            prefs.setString('instance_id', instanceService.instanceId!);
-            print('New instance: ${instanceService.instanceId}');
+          // Load/create instance
+          var instanceService = InstanceService();
+          var instanceLoaded = false;
+          if (instanceId != null) {
+            print('Loading instance: $instanceId');
+            instanceLoaded = await instanceService.loadInstance(instanceId, listenerId: listenerId);
+          } else {
+            instanceLoaded = await instanceService.createInstance();
           }
-          if (instanceService.listenerId != null && (listenerId == null || listenerId != instanceService.listenerId)) {
-            prefs.setString('listener_id', instanceService.listenerId!);
+          if (instanceLoaded) {
+            if (instanceService.instanceId != null && (instanceId == null || instanceId != instanceService.instanceId)) {
+              prefs.setString('instance_id', instanceService.instanceId!);
+              print('New instance: ${instanceService.instanceId}');
+            }
+            if (instanceService.listenerId != null && (listenerId == null || listenerId != instanceService.listenerId)) {
+              prefs.setString('listener_id', instanceService.listenerId!);
+            }
           }
+          // Need to set loaded before initializing the station service, as it access the station and instance services.
+          _isLoaded = true;
+          // Load session
+          var playbackService = PlaybackService();
+          await playbackService.load();
         }
-        // Need to set loaded before initializing the station service, as it access the station and instance services.
-        _isLoaded = true;
-        // Load session
-        var playbackService = PlaybackService();
-        await playbackService.load();
+      } catch (_) {
+        // _isLoaded may already be set if the playback service failed, so
+        // clear it to let a later call retry from the start.
+        _isLoaded = false;
+        rethrow;
+      } finally {
+        _isLoading = false;
       }
-      _isLoading = false;
     }
   }
 
@@ -155,9 +164,9 @@ class StationService {
 
 }
 
-class _ProgramManager(ApiConfig apiConfig, {defaultIncludes = 'host'})
+class _ProgramManager(ApiConfig apiConfig, {super.defaultIncludes = 'host'})
     extends ResourceEndpoint<Program> {
-  this : super(apiConfig, Program.new, 'programs', defaultIncludes: defaultIncludes);
+  this : super(apiConfig, Program.new, 'programs');
 }
 
 class _HostManager(ApiConfig apiConfig) extends ResourceEndpoint<Host> {

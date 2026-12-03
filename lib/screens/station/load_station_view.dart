@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_player/services/station_service.dart';
 import 'package:flutter_player/screens/station/station_landing_page.dart';
@@ -38,7 +36,7 @@ class _LoadStationViewState extends State<LoadStationView> {
               viewModel.error,
             )) {
               (true, _, _) => const CupertinoActivityIndicator(),
-              (_, _, final Exception e) => Text('Error: $e'),
+              (_, _, final Object e) => Text('Error: $e'),
               (_, final station, _) => StationLandingPage(),
             };
           },
@@ -52,18 +50,18 @@ class _LoadStationViewState extends State<LoadStationView> {
 class _LoadStationViewModel extends ChangeNotifier {
   var stationService = StationService();
   var isLoading = false;
-  Exception? error;
+  Object? error;
 
   Future<void> load() async {
     isLoading = true;
     notifyListeners();
     try {
       await stationService.load();
-      print('Station loaded: ${stationService.name}');
+      debugPrint('Station loaded: ${stationService.name}');
       error = null;
-    } on HttpException catch (e) {
+    } catch (e) {
       error = e;
-      print('Error loading station: ${e.message}');
+      debugPrint('Error loading station: $e');
     }
 
     isLoading = false;

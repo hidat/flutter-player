@@ -1,4 +1,5 @@
 import 'banded_entity.dart';
+import 'mix.dart';
 
 class Host(
   super.uid,
@@ -6,6 +7,7 @@ class Host(
   var String? airName,
   var int priority = 100,
   var int duration = 0,
+  var List<Mix>? mixes,
 }) extends BrandedEntity {
   factory Host.fromJson(Map<String, Object?> json) {
     var uid = json['uid'] as String?;
@@ -33,9 +35,16 @@ class Host(
       }
 
       addBrandingFromJson(json);
+
+      // Add includes
+      final jMixes = json['_mixes'] as List<dynamic>?;
+      if (jMixes != null && jMixes.isNotEmpty) {
+        mixes = Mix.addListFromJson(jMixes);
+      }
       return this;
   }
 
+  /// Excludes [mixes], as lists are not serialized.
   @override
   Map<String, Object?> toJson() => {
     'uid': uid,
