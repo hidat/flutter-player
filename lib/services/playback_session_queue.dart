@@ -243,11 +243,14 @@ class PlaybackSessionQueue(
     return false;
   }
 
-  /// Skips the currently playing segment
-  void skipCurrentSegment() {
+  /// Skips the currently playing segment.
+  ///
+  /// If [eventSource] is given, the skip is sent to the event tracker once
+  /// the server accepts it.
+  void skipCurrentSegment([EventTrackerContext? eventSource]) {
     gotoNextMediaToPlay(GotoNextSource.segmentSkipped, startPlaying: true);
     if (_playerEngine.position() > Duration.zero) {
-      unawaited(_trackSkip(null));
+      unawaited(_trackSkip(eventSource));
     }
   }
 

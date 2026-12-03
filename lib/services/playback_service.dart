@@ -87,12 +87,24 @@ class PlaybackService {
   /// Toggles between play and pause. Fires an analytics event via `EventTrackerService`.
   /// [eventSource] - Label passed to the event tracker identifying what triggered the toggle (e.g. `'play_button'`).
   void togglePlayback({String eventSource = 'player'}) {
-    if (_playerEngine.paused || _playerEngine.playbackStartError) {
+    if (canResumePlayback()) {
       _playerEngine.resume();
       _eventTrackerService.playResumed(generateEventSource(eventSource));
     } else {
       _playerEngine.pause();
       _eventTrackerService.playPaused(generateEventSource(eventSource));
+    }
+  }
+
+  /// Skips the rest of the current segment and starts the next one.
+  /// [eventSource] - Label passed to the event tracker identifying what triggered the skip (e.g. `'skip_button'`).
+  ///
+  /// Does nothing if [canSkip] is false.
+  void skipSegment({String eventSource = 'player'}) {
+    final sessionQueue = _sessionQueue;
+    if (sessionQueue != null && sessionQueue.canSkip()) {
+      // Generated before skipping so it describes the content being skipped.
+      sessionQueue.skipCurrentSegment(generateEventSource(eventSource));
     }
   }
 
@@ -138,6 +150,21 @@ class PlaybackService {
   bool isPlaybackPaused() {
     return _playerEngine.paused;
   }
+
+  /// Returns true if [togglePlayback] would resume rather than pause: playback
+  /// is paused, or it failed to start (for example, when a browser blocks
+  /// autoplay).
+  bool canResumePlayback() {
+    return _playerEngine.paused || _playerEngine.playbackStartError;
+  }
+
+  /// Returns true if the listener is currently allowed to skip.
+  bool get canSkip => _sessionQueue?.canSkip() ?? false;
+
+  /// Status changes from the player engine (started, paused, resumed,
+  /// stopped, finished, errors). Use it to keep play/pause controls current.
+  Stream<PlaybackStatusEvent> get playbackStatus =>
+      _playerEngine.playbackStatusStream;
 
   /********** Internals *******************************************************/
 

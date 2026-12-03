@@ -13,7 +13,8 @@ import '../../entities/sessions/items_to_play.dart';
 ///
 /// Rebuilds whenever the service sends a
 /// [PlaybackNotificationType.contentItemChanged] or
-/// [PlaybackNotificationType.mixStarted] notification.
+/// [PlaybackNotificationType.mixStarted] notification, and whenever the
+/// player's status changes (so the play/pause button stays current).
 class const NowPlayingPage({super.key}) extends StatefulWidget {
   @override
   State<NowPlayingPage> createState() => _NowPlayingPageState();
@@ -26,21 +27,29 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
   };
 
   final _playbackService = PlaybackService();
-  StreamSubscription<PlaybackNotification>? _subscription;
+  final _subscriptions = <StreamSubscription<Object>>[];
 
   @override
   void initState() {
     super.initState();
-    _subscription = _playbackService.playbackNotifications
-        .where((n) => _refreshTypes.contains(n.type))
-        .listen((_) {
-          if (mounted) setState(() {});
-        });
+    _subscriptions
+      ..add(
+        _playbackService.playbackNotifications
+            .where((n) => _refreshTypes.contains(n.type))
+            .listen((_) => _refresh()),
+      )
+      ..add(_playbackService.playbackStatus.listen((_) => _refresh()));
+  }
+
+  void _refresh() {
+    if (mounted) setState(() {});
   }
 
   @override
   void dispose() {
-    _subscription?.cancel();
+    for (final subscription in _subscriptions) {
+      subscription.cancel();
+    }
     super.dispose();
   }
 
@@ -63,7 +72,20 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _CoverArt(_imageUrl(content, media, mix)),
-              const SizedBox(height: 24),
+              const SizedBox(height: 16),
+              _PlaybackControls(
+                showPlay: _playbackService.canResumePlayback(),
+                canSkip: media != null && _playbackService.canSkip,
+                onTogglePlayback: () {
+                  _playbackService.togglePlayback(eventSource: 'now_playing');
+                  _refresh();
+                },
+                onSkip: () {
+                  _playbackService.skipSegment(eventSource: 'now_playing');
+                  _refresh();
+                },
+              ),
+              const SizedBox(height: 16),
               if (content != null)
                 _ContentDetails(content)
               else
@@ -123,6 +145,52 @@ class const _CoverPlaceholder() extends StatelessWidget {
         size: 96,
         color: CupertinoColors.systemGrey.resolveFrom(context),
       ),
+    );
+  }
+}
+
+/// Play/pause and skip buttons.
+///
+/// [showPlay] shows the play icon (playback is paused or failed to start)
+/// instead of pause. Skip is disabled when [canSkip] is false.
+class const _PlaybackControls({
+  required final bool showPlay,
+  required final bool canSkip,
+  required final VoidCallback onTogglePlayback,
+  required final VoidCallback onSkip,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        // Balances the skip button so play/pause stays centred.
+        const SizedBox(width: 56),
+        const SizedBox(width: 24),
+        CupertinoButton(
+          padding: EdgeInsets.zero,
+          minimumSize: const Size(72, 72),
+          onPressed: onTogglePlayback,
+          child: Icon(
+            showPlay
+                ? CupertinoIcons.play_circle_fill
+                : CupertinoIcons.pause_circle_fill,
+            size: 72,
+            semanticLabel: showPlay ? 'Play' : 'Pause',
+          ),
+        ),
+        const SizedBox(width: 24),
+        CupertinoButton(
+          padding: EdgeInsets.zero,
+          minimumSize: const Size(56, 56),
+          onPressed: canSkip ? onSkip : null,
+          child: const Icon(
+            CupertinoIcons.forward_end_fill,
+            size: 36,
+            semanticLabel: 'Skip',
+          ),
+        ),
+      ],
     );
   }
 }
