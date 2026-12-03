@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_player/services/station_service.dart';
 import 'package:flutter_player/screens/station/station_landing_page.dart';
 

@@ -63,7 +63,7 @@ screens -> services -> resources (managers) -> resources/api -> HTTP
 
 ## Cupertino imports
 
-`package:cupertino_ui/cupertino_ui.dart` is the decoupled successor to `package:flutter/cupertino.dart`. The app currently uses the latter, although `cupertino_ui` is a dependency. They declare separate classes with the same names (themes and inherited widgets included), so don't mix them: use `package:flutter/cupertino.dart` until the whole app is migrated.
+The app uses `package:cupertino_ui/cupertino_ui.dart`, the decoupled successor to the SDK's `package:flutter/cupertino.dart`. They declare separate classes with the same names (themes and inherited widgets included), and a `cupertino_ui` widget doesn't see the SDK `CupertinoApp`'s theme. Don't import `package:flutter/cupertino.dart` or `package:flutter/material.dart` anywhere. Non-UI code (services, resources, engines) imports `package:flutter/foundation.dart` for things like `debugPrint`, not a UI library.
 
 ## Known pitfalls in existing code
 

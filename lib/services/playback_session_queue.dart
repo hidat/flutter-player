@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_player/interfaces/event_tracker_interface.dart';
 import 'package:flutter_player/playback_engines/playback_engine.dart';
 import 'package:flutter_player/playback_engines/playback_queue.dart';
