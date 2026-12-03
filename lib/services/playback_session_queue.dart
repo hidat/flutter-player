@@ -80,8 +80,8 @@ class ContentChangedEvent {
 class PlaybackSessionQueue(
   final String stationId,
   final String instanceId,
-  final PlaybackEngineBase playbackEngine,
-  final EventTrackerInterface eventTracker,
+  final PlaybackEngineBase _playerEngine,
+  final EventTrackerInterface _eventTracker,
   final void Function(PlaybackNotification) notifyChange, {
   PlayerAutoPlayModes defaultAutoPlayMode = PlayerAutoPlayModes.off,
 }) {
@@ -173,11 +173,11 @@ class PlaybackSessionQueue(
     }
 
     _notify(PlaybackNotificationType.mixLoading, message: 'Loading Mix.');
-    if (playbackEngine.position() > Duration.zero) {
+    if (_playerEngine.position() > Duration.zero) {
       unawaited(_trackSkip(eventSource));
     }
     _autoPlayStartedAt = null;
-    eventTracker.mixStarted(eventSource);
+    _eventTracker.mixStarted(eventSource);
     return _handlePlayStartResults(
       _sessionManager.updateSession(
         stationId,
@@ -246,7 +246,7 @@ class PlaybackSessionQueue(
   /// Skips the currently playing segment
   void skipCurrentSegment() {
     gotoNextMediaToPlay(GotoNextSource.segmentSkipped, startPlaying: true);
-    if (playbackEngine.position() > Duration.zero) {
+    if (_playerEngine.position() > Duration.zero) {
       unawaited(_trackSkip(null));
     }
   }
@@ -305,7 +305,7 @@ class PlaybackSessionQueue(
     final skipping =
         source == GotoNextSource.segmentSkipped ||
         source == GotoNextSource.mixSkipped;
-    if (playbackEngine.playing && !skipping) {
+    if (_playerEngine.playing && !skipping) {
       // On the last segment of the current mix.
       print('Almost done with mix, lets find some options: $source');
       _notify(
@@ -323,7 +323,7 @@ class PlaybackSessionQueue(
         unawaited(
           playMix(
             queuedMix,
-            const EventTrackerContext(eventSource: 'queued_mix'),
+            generateEventSource('queued_mix'),
           ),
         );
       }
@@ -340,9 +340,7 @@ class PlaybackSessionQueue(
               now.difference(startedAt) <= _autoPlayMaxTime) {
             handled = true;
             _autoPlayStartedAt ??= now;
-            eventTracker.mixStarted(
-              const EventTrackerContext(eventSource: 'autoplay'),
-            );
+            _eventTracker.mixStarted(generateEventSource('autoplay'));
             unawaited(_gotoNextMix(_autoPlayMode));
           }
         }
@@ -364,6 +362,26 @@ class PlaybackSessionQueue(
     } else {
       _handlingOutOfContent = false;
     }
+  }
+
+  /// Generates the context of player events.
+  /// This will add the current playback/content context and return and [EventTrackerContext] that can be passed to the EventTracker
+  EventTrackerContext generateEventSource(String? source, {String? eventType, Map<String, Object?>? context}) {
+    EventContentContext? contentCtx;
+    var mediaItem = _currentItemPlaying;
+    var content = _currentContentPlaying;
+
+    if (mediaItem != null) {
+      contentCtx = EventContentContext(
+        _playerEngine.position(),
+        _playerEngine.duration(),
+        _currentMix,
+        mediaItem.show?.program,
+        mediaItem.show,
+        content?.content,
+      );
+    }
+    return EventTrackerContext(source, context: context, contentContext: contentCtx, eventType: eventType);
   }
 
   /// Releases the timer and closes the streams.
@@ -399,8 +417,10 @@ class PlaybackSessionQueue(
   /// Called by the monitor whenever a new file has started playing.
   void handlePlaybackStarted() {
     if (!_firstAudioStarted) {
-      _notify(PlaybackNotificationType.firstAudioStarted,
-          message: 'Content started playing.');
+      _notify(
+        PlaybackNotificationType.firstAudioStarted,
+        message: 'Content started playing.',
+      );
       _firstAudioStarted = true;
     }
     if (_newMixLoaded) {
@@ -440,7 +460,7 @@ class PlaybackSessionQueue(
         } else {
           _addServerResults(
             session,
-            skipToNext: startPlaying ?? !playbackEngine.playing,
+            skipToNext: startPlaying ?? !_playerEngine.playing,
           );
         }
       }
@@ -573,7 +593,7 @@ class PlaybackSessionQueue(
       return;
     }
     final seconds = playback.duration ?? mediaItem.duration.toDouble();
-    playbackEngine.play(
+    _playerEngine.play(
       PlaybackMediaItem(
         urls,
         mediaItem,
@@ -600,7 +620,7 @@ class PlaybackSessionQueue(
       if (session != null) {
         _addServerResults(session, skipToNext: false);
         if (eventSource != null) {
-          eventTracker.contentSkipped(eventSource);
+          _eventTracker.contentSkipped(eventSource);
         }
       }
     } catch (e) {

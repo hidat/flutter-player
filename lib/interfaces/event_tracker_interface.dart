@@ -7,37 +7,21 @@ import 'package:flutter_player/entities/show.dart';
 
 /// Standard way to send the 'what was playing' when an event occurred.
 /// This can be included and transformed based on a station's needs.
-class EventContentContext {
-  const EventContentContext({
-    this.position,
-    this.duration,
-    this.mix,
-    this.program,
-    this.show,
-    this.content,
-  });
+class EventContentContext(
+  final Duration? position,
+  final Duration? duration,
+  final Mix? mix,
+  final Program? program,
+  final Show? show,
+  final ContentItem? content,
+){}
 
-  final Duration? position;
-  final Duration? duration;
-  final Mix? mix;
-  final Program? program;
-  final Show? show;
-  final ContentItem? content;
-}
-
-class EventTrackerContext {
-  const EventTrackerContext({
-    this.eventType,
-    this.eventSource,
-    this.context,
-    this.contentContext,
-  });
-
-  final String? eventType;
-  final String? eventSource;
-  final Map<String, Object?>? context;
-  final EventContentContext? contentContext;
-}
+class EventTrackerContext(
+    final String? eventSource, {
+      final String? eventType,
+      final Map<String, Object?>? context,
+      final EventContentContext? contentContext,
+    }) {}
 
 /// Event types the player sends as standard. Trackers accept any string, so
 /// stations can add their own.

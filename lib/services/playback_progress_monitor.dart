@@ -18,19 +18,19 @@ import 'package:flutter_player/services/playback_session_queue.dart';
 /// Translated from player-services `playback-progress-monitor.ts`. The
 /// abstract `rtNotify` hook notifyChange callback.
 class PlaybackProgressMonitor {
-  PlaybackProgressMonitor(this.playerEngine, this.sessionQueue, this.notifyChange) {
+  PlaybackProgressMonitor(this._playerEngine, this._sessionQueue, this._notifyChange) {
     _subscriptions
-      ..add(playerEngine.playbackStatusStream.listen(_playbackStatusUpdated))
-      ..add(playerEngine.playbackErrorStream.listen(_playbackErrorEncountered))
-      ..add(playerEngine.playbackProgressStream.listen((progress) {
+      ..add(_playerEngine.playbackStatusStream.listen(_playbackStatusUpdated))
+      ..add(_playerEngine.playbackErrorStream.listen(_playbackErrorEncountered))
+      ..add(_playerEngine.playbackProgressStream.listen((progress) {
         _playbackProgressUpdated(progress);
         _checkIfContentChanged(progress);
       }));
   }
 
-  final PlaybackEngineBase playerEngine;
-  final PlaybackSessionQueue sessionQueue;
-  final void Function(PlaybackNotification) notifyChange;
+  final PlaybackEngineBase _playerEngine;
+  final PlaybackSessionQueue _sessionQueue;
+  final void Function(PlaybackNotification) _notifyChange;
 
   final _subscriptions = <StreamSubscription<Object?>>[];
 
@@ -79,7 +79,7 @@ class PlaybackProgressMonitor {
     final mediaToPlay = source is MediaToPlay ? source : null;
     switch (playbackStatus.eventId) {
       case PlaybackStatusType.started:
-        sessionQueue.handlePlaybackStarted();
+        _sessionQueue.handlePlaybackStarted();
 
       case PlaybackStatusType.finished:
         _updateListeningTime();
@@ -88,12 +88,12 @@ class PlaybackProgressMonitor {
         // Cleared so the next file's first content isn't reported as a
         // change from this one.
         _currentContentPlaying = null;
-        sessionQueue.handleContentChanged(null, contentPlayed, mediaToPlay);
+        _sessionQueue.handleContentChanged(null, contentPlayed, mediaToPlay);
 
         if (mediaToPlay != null && mediaToPlay.lastItem) {
-          sessionQueue.handleOutOfContent(GotoNextSource.mixPlayedOut);
+          _sessionQueue.handleOutOfContent(GotoNextSource.mixPlayedOut);
         } else {
-          sessionQueue.gotoNextMediaToPlay(GotoNextSource.contentLoaded);
+          _sessionQueue.gotoNextMediaToPlay(GotoNextSource.contentLoaded);
         }
 
       case PlaybackStatusType.fileLoaded:
@@ -152,21 +152,21 @@ class PlaybackProgressMonitor {
         // First content started
         newContent.startedAt = DateTime.now();
         _currentContentPlaying = newContent;
-        sessionQueue.handleContentChanged(newContent, null, mediaToPlay);
+        _sessionQueue.handleContentChanged(newContent, null, mediaToPlay);
       } else if (newContent.uid != current.uid) {
         // Content changed
         final now = DateTime.now();
         current.finishedAt = now;
         newContent.startedAt = now;
         _currentContentPlaying = newContent;
-        sessionQueue.handleContentChanged(newContent, current, mediaToPlay);
+        _sessionQueue.handleContentChanged(newContent, current, mediaToPlay);
       }
     } else if (current != null) {
       // Content finished
       debugPrint('${current.uid} finished playing.');
       current.finishedAt = DateTime.now();
       _currentContentPlaying = null;
-      sessionQueue.handleContentChanged(null, current, mediaToPlay);
+      _sessionQueue.handleContentChanged(null, current, mediaToPlay);
     }
   }
 
@@ -177,7 +177,7 @@ class PlaybackProgressMonitor {
         _loadErrorCount++;
         if (_loadErrorCount < _maxLoadErrors) {
           debugPrint('Load error, skipping: $_loadErrorCount');
-          sessionQueue.gotoNextMediaToPlay(GotoNextSource.contentLoaded,
+          _sessionQueue.gotoNextMediaToPlay(GotoNextSource.contentLoaded,
               startPlaying: true);
         } else {
           _notify(PlaybackNotificationType.loadError,
@@ -199,13 +199,13 @@ class PlaybackProgressMonitor {
   void _updateListeningTime() {
     final seconds = _ltSinceLastReport.inSeconds;
     if (seconds > 0) {
-      sessionQueue.updateListeningTime(seconds);
+      _sessionQueue.updateListeningTime(seconds);
       _ltSinceLastReport -= Duration(seconds: seconds);
     }
   }
 
   void _notify(PlaybackNotificationType type, {String? message, Object? data}) {
     var msg = PlaybackNotification(type, message: message, data: data);
-    notifyChange(msg);
+    _notifyChange(msg);
   }
 }

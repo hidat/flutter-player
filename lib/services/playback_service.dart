@@ -18,7 +18,6 @@ class PlaybackService {
   // Singleton
   PlaybackService._internal();
 
-
   static final PlaybackService _singleton = PlaybackService._internal();
 
   factory PlaybackService() {
@@ -33,11 +32,6 @@ class PlaybackService {
   final _eventTrackerService = EventTrackerService();
   PlaybackSessionQueue? _sessionQueue;
   PlaybackProgressMonitor? _progressMonitor;
-
-  ContentToPlay? get currentContentPlaying => _sessionQueue?.currentContentPlaying;
-  MediaToPlay? get currentItemPlaying => _sessionQueue?.currentItemPlaying;
-  Mix? get currentMix => _sessionQueue?.currentMix;
-  List<Mix>? get relatedMixes => _sessionQueue?.relatedMixes;
 
   final _notificationController =
       StreamController<PlaybackNotification>.broadcast();
@@ -61,8 +55,11 @@ class PlaybackService {
           defaultAutoPlayMode: _stationService.defaultAutoPlayMode,
         );
         await sessionQueue.load();
-        var progressMonitor =
-            PlaybackProgressMonitor(_playerEngine, sessionQueue, _handleNotification);
+        var progressMonitor = PlaybackProgressMonitor(
+          _playerEngine,
+          sessionQueue,
+          _handleNotification,
+        );
         _sessionQueue = sessionQueue;
         _progressMonitor = progressMonitor;
       } else {
@@ -82,26 +79,79 @@ class PlaybackService {
   Future<bool> playMix(Mix mix, {String eventSource = 'player'}) async {
     debugPrint('Starting playback of ${mix.safeName}');
     assert(_isLoaded);
-    return _sessionQueue!
-        .playMix(mix, EventTrackerContext(eventSource: eventSource));
+    return _sessionQueue!.playMix(mix, generateEventSource(eventSource));
   }
 
   /********** Player Control **************************************************/
 
+  /// Toggles between play and pause. Fires an analytics event via `EventTrackerService`.
+  /// [eventSource] - Label passed to the event tracker identifying what triggered the toggle (e.g. `'play_button'`).
+  void togglePlayback({String eventSource = 'player'}) {
+    if (_playerEngine.paused || _playerEngine.playbackStartError) {
+      _playerEngine.resume();
+      _eventTrackerService.playResumed(generateEventSource(eventSource));
+    } else {
+      _playerEngine.pause();
+      _eventTrackerService.playPaused(generateEventSource(eventSource));
+    }
+  }
 
+  /********** Helpers/Delegates ***********************************************/
 
+  /// Returns the current content playing
+  ContentToPlay? get currentContentPlaying =>
+      _sessionQueue?.currentContentPlaying;
+
+  /// Returns the current media item playing
+  MediaToPlay? get currentItemPlaying => _sessionQueue?.currentItemPlaying;
+
+  /// Returns the current mix playing (can this be stale?)
+  Mix? get currentMix => _sessionQueue?.currentMix;
+
+  List<Mix>? get relatedMixes => _sessionQueue?.relatedMixes;
+
+  /// Generates the current [EventTrackerContext]
+  EventTrackerContext generateEventSource(
+    String? source, {
+    String? eventType,
+    Map<String, Object?>? context,
+  }) => _sessionQueue!.generateEventSource(
+    source,
+    eventType: eventType,
+    context: context,
+  );
+
+  ///Sets the current playback point within the current media to play
+  void setPlaybackPosition(
+    Duration position,
+    String eventType, {
+    String eventSource = 'player',
+  }) {
+    _playerEngine.setPosition(position);
+    _eventTrackerService.trackEvent(
+      eventType,
+      generateEventSource(eventSource),
+    );
+  }
+
+  /// Returns true if playback is currently paused
+  bool isPlaybackPaused() {
+    return _playerEngine.paused;
+  }
+
+  /********** Internals *******************************************************/
 
   /// Handle Playback Notifications
   ///
   /// This does two things:
   ///  * Broadcasts the notification to anybody that is listening on
-  _handleNotification(PlaybackNotification notification) {
+  void _handleNotification(PlaybackNotification notification) {
     if (notification.type == PlaybackNotificationType.contentItemChanged ||
-    notification.type == PlaybackNotificationType.mixStarted) {
+        notification.type == PlaybackNotificationType.mixStarted) {
       _updateNowPlaying();
     }
     _notificationController.add(notification);
-    if (notification.type != PlaybackNotificationType.contentItemChanged ) {
+    if (notification.type != PlaybackNotificationType.contentItemChanged) {
       debugPrint("${notification.type} - ${notification.message}");
     }
   }
@@ -120,7 +170,7 @@ class PlaybackService {
       }
       var pn = content.performerName;
       if (pn != null && pn.isNotEmpty) {
-          cn += pn;
+        cn += pn;
       }
       debugPrint('Playing ${mix.safeName}: $cn');
     }
@@ -133,7 +183,6 @@ class PlaybackService {
     _playerEngine.dispose();
     _progressMonitor = null;
     _sessionQueue = null;
-
   }
 
   /********** Helpers *********************************************************/
