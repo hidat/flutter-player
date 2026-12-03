@@ -12,7 +12,7 @@ import '../entities/mix.dart';
 import '../entities/sessions/content_to_play.dart';
 import '../entities/sessions/items_to_play.dart';
 import '../entities/sessions/player_session.dart';
-import '../interfaces/player_types.dart';
+import '../interfaces/splixer_types.dart';
 import '../resources/api/api_config.dart';
 import '../resources/playback_session_manager.dart';
 
@@ -114,7 +114,7 @@ class PlaybackSessionQueue(
   PlayerAutoPlayModes _autoPlayMode = defaultAutoPlayMode;
   DateTime? _autoPlayStartedAt;
 
-  var _firstMixLoaded = false;
+  var _firstAudioStarted = false;
   var _handlingOutOfContent = false;
   var _retrievingNextTracks = false;
   var _newMixLoaded = false;
@@ -124,18 +124,6 @@ class PlaybackSessionQueue(
   var _skipEnabled = true;
   var _skipCount = 0;
   DateTime? _canSkipAt;
-
-  final _contentChangedController =
-      StreamController<ContentChangedEvent>.broadcast();
-  final _mixChangedController = StreamController<Mix>.broadcast();
-
-  /// The content playing has changed (the TypeScript `rtContentChanged` hook).
-  Stream<ContentChangedEvent> get contentChanges =>
-      _contentChangedController.stream;
-
-  /// A new mix has started loading content (the TypeScript `rtNewMix` hook).
-  /// The mixes related to it are in [relatedMixes].
-  Stream<Mix> get mixChanges => _mixChangedController.stream;
 
   String? get sessionId => _sessionId;
 
@@ -206,14 +194,14 @@ class PlaybackSessionQueue(
   /// Starts the next media item in the queue, and fetches more from the
   /// server when the queue runs low.
   void gotoNextMediaToPlay(GotoNextSource source, {bool? startPlaying}) {
-    // Make sure we have loaded a mix
-    if (!_firstMixLoaded) {
-      return;
+    // Check to make sure a mix has been loaded
+    if (_currentMix == null) {
+      //return;
     }
 
     var mediaAddedToPlayer = false;
     var lastItemStarted = false;
-    print('Going to next media item');
+    debugPrint('Going to next media item');
     if (_playbackQueue.hasMediaToPlay()) {
       final mtp = _playbackQueue.getNextMediaItem();
       if (mtp != null && (mtp.playback?.url?.isNotEmpty ?? false)) {
@@ -288,7 +276,10 @@ class PlaybackSessionQueue(
   /// Creates or updates the session to play [mixUid], loading the first
   /// items to play into the queue and starting playback.
   Future<bool> upsertSession(String mixUid, {bool clearPlaylist = false}) {
-    _notify(PlaybackNotificationType.mixLoading, message: 'Loading/updating session.');
+    _notify(
+      PlaybackNotificationType.mixLoading,
+      message: 'Loading/updating session.',
+    );
     final includes = _getContentIncludes();
     final sessionId = _sessionId;
     final request = sessionId != null
@@ -310,7 +301,7 @@ class PlaybackSessionQueue(
 
   /// Handles running out of content: plays the next queued mix, or moves on
   /// to another mix if autoplay allows it, or tells the UI.
-  void outOfContent(GotoNextSource source) {
+  void handleOutOfContent(GotoNextSource source) {
     final skipping =
         source == GotoNextSource.segmentSkipped ||
         source == GotoNextSource.mixSkipped;
@@ -379,8 +370,6 @@ class PlaybackSessionQueue(
   void dispose() {
     _prefetchTimer?.cancel();
     _prefetchTimer = null;
-    _contentChangedController.close();
-    _mixChangedController.close();
   }
 
   /********** Notification Methods called by the PlaybackProgressMonitor *****/
@@ -397,11 +386,7 @@ class PlaybackSessionQueue(
   ) {
     _currentContentPlaying = contentToPlay;
     _currentItemPlaying = mediaToPlay;
-    if (!_contentChangedController.isClosed) {
-      _contentChangedController.add(
-        ContentChangedEvent(contentToPlay, contentPlayed, mediaToPlay),
-      );
-    }
+    _notify(PlaybackNotificationType.contentItemChanged);
     _updateState();
     final sessionId = _sessionId;
     if (sessionId != null && (contentToPlay != null || contentPlayed != null)) {
@@ -413,8 +398,16 @@ class PlaybackSessionQueue(
 
   /// Called by the monitor whenever a new file has started playing.
   void handlePlaybackStarted() {
+    if (!_firstAudioStarted) {
+      _notify(PlaybackNotificationType.firstAudioStarted,
+          message: 'Content started playing.');
+      _firstAudioStarted = true;
+    }
     if (_newMixLoaded) {
-      _notify(PlaybackNotificationType.mixStarted, message: 'Content started playing.');
+      _notify(
+        PlaybackNotificationType.mixStarted,
+        message: 'Mix started playing.',
+      );
       _newMixLoaded = false;
       _handlingOutOfContent = false;
     }
@@ -443,7 +436,7 @@ class PlaybackSessionQueue(
         // Lets see if we have run out of tracks
         if (_hasError(session) && (session.itemsToPlay?.isEmpty ?? true)) {
           //@TODO: Need an 'OutOfContent' error
-          outOfContent(source);
+          handleOutOfContent(source);
         } else {
           _addServerResults(
             session,
@@ -502,7 +495,6 @@ class PlaybackSessionQueue(
       }
       _addServerResults(session, skipToNext: true);
       _newMixLoaded = true;
-      _notify(PlaybackNotificationType.mixLoaded, message: 'Mix loaded.');
       return true;
     } catch (e) {
       debugPrint('Loading the mix failed: $e');
@@ -533,31 +525,29 @@ class PlaybackSessionQueue(
     // Check if we have a new mix, and if so, let the world know
     final mix = session.currentMix;
     if (mix != null && _currentMix?.uid != mix.uid) {
-      debugPrint('New mix: ${mix.safeName}');
       _currentMix = mix;
       // Only assign related mixes when the mix changes
       final related = session.relatedContent;
       if (related != null) {
         _relatedMixes = related;
       }
-      if (!_mixChangedController.isClosed) {
-        _mixChangedController.add(mix);
-      }
+      _notify(
+        PlaybackNotificationType.mixLoaded,
+        message: 'Mix Loaded: ${mix.name}',
+      );
     }
 
     final items = session.itemsToPlay;
     if (items != null) {
       _playbackQueue.addItemsToQueue(items);
     } else if (_playbackQueue.needsMediaToPlay() && skipToNext) {
-      outOfContent(GotoNextSource.contentLoaded);
+      handleOutOfContent(GotoNextSource.contentLoaded);
     }
 
     final skipStatus = session.skipStatus;
     if (skipStatus != null) {
       _setSkipStatus(skipStatus);
     }
-
-    _firstMixLoaded = true;
 
     if (skipToNext) {
       _startPlayback();

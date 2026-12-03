@@ -1,4 +1,4 @@
-import 'package:flutter_player/interfaces/player_types.dart';
+import 'package:flutter_player/interfaces/splixer_types.dart';
 import 'package:flutter_player/resources/api/resource.dart';
 
 import 'program.dart';

@@ -1,6 +1,6 @@
 import 'package:flutter_player/entities/branded_tag.dart';
 import 'package:flutter_player/entities/station.dart';
-import 'package:flutter_player/interfaces/player_types.dart';
+import 'package:flutter_player/interfaces/splixer_types.dart';
 import 'package:flutter_player/resources/station_manager.dart';
 import 'package:flutter_player/services/instance_service.dart';
 import 'package:flutter_player/services/playback_service.dart';

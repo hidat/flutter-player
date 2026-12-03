@@ -40,11 +40,14 @@ enum PlaybackNotificationType {
   almostOutOfContent, // Out of content but still playing, so don't interrupt
   mixPlayedOut, // Played the last media item in the mix, and are now silent
   outOfSkips,
-  mixLoading,
-  mixLoaded,
-  mixStarted,
+  mixLoading, // Mix started loading
+  mixLoaded,  // Mix loaded, but not started playing yet
+  mixStarted, // New mix confirmed playing
+  mixFinished, // Called when the mix is finished playing, either because it is complete/out of content, or stopped and a new mix is about to be loaded.
   firstAudioStarted,  // Fired the first time that audio starts playing
-  schedulingItemChanged,
+  schedulingItemChanged,  // Fired when a new media item is loaded and the Scheduling item (Show, Segment, MediaItem) associated with it is different from the previous.
+  mediaItemChanged,
+  contentItemChanged,
 }
 
 /// Notification coming out of the PlaybackService.

@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:http/http.dart';
 
 import 'api_envelope.dart';
@@ -20,7 +21,7 @@ class ApiEndpoint(final String host, {
       pathSegments: buildPathSegments(fullPath),
       queryParameters: queryParams
     );
-    print('Getting $uri');
+    //debugPrint('Getting $uri');
 
     headers = headers ?? {};
     if (responseType != null) {
@@ -51,7 +52,7 @@ class ApiEndpoint(final String host, {
     if (responseType != null) {
       headers['Accept'] = responseType;
     }
-    print('Putting $uri');
+    //debugPrint('Putting $uri');
     final response = await put(uri, body: payload, headers: headers);
 
     if (!(response.statusCode == 200 || response.statusCode == 201)) {
@@ -77,7 +78,7 @@ class ApiEndpoint(final String host, {
     if (responseType != null) {
       headers['Accept'] = responseType;
     }
-    print('Posting $uri');
+    //debugPrint('Posting $uri');
     final response = await post(uri, body: payload, headers: headers);
 
     if (!(response.statusCode == 200 || response.statusCode == 201)) {

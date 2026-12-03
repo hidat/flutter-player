@@ -37,7 +37,6 @@ class PlaybackProgressMonitor {
   /// Consecutive load errors after which the monitor stops skipping ahead.
   static const _maxLoadErrors = 10;
   var _loadErrorCount = 0;
-  var _firstPlayStarted = false;
 
   // Listening time tracking. Listening time is reported after 1 second, then
   // after 9 more, then 20 more, then every 90.
@@ -80,11 +79,6 @@ class PlaybackProgressMonitor {
     final mediaToPlay = source is MediaToPlay ? source : null;
     switch (playbackStatus.eventId) {
       case PlaybackStatusType.started:
-        if (!_firstPlayStarted) {
-          _firstPlayStarted = true;
-          _notify(PlaybackNotificationType.firstAudioStarted,
-              message: 'Content started playing.');
-        }
         sessionQueue.handlePlaybackStarted();
 
       case PlaybackStatusType.finished:
@@ -97,7 +91,7 @@ class PlaybackProgressMonitor {
         sessionQueue.handleContentChanged(null, contentPlayed, mediaToPlay);
 
         if (mediaToPlay != null && mediaToPlay.lastItem) {
-          sessionQueue.outOfContent(GotoNextSource.mixPlayedOut);
+          sessionQueue.handleOutOfContent(GotoNextSource.mixPlayedOut);
         } else {
           sessionQueue.gotoNextMediaToPlay(GotoNextSource.contentLoaded);
         }
@@ -109,6 +103,7 @@ class PlaybackProgressMonitor {
         _ltSinceLastReport = Duration.zero;
         _ltLastPosition = Duration.zero;
         final schedulingItem = mediaToPlay?.schedulingItem;
+        _notify(PlaybackNotificationType.mediaItemChanged);
         if (schedulingItem != null &&
             schedulingItem.uid != _currentItemPlaying?.uid) {
           _currentItemPlaying = schedulingItem;

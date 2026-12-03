@@ -11,6 +11,8 @@ import 'package:flutter_player/services/playback_session_queue.dart';
 import 'package:flutter_player/services/station_service.dart';
 
 import '../entities/mix.dart';
+import '../entities/sessions/content_to_play.dart';
+import '../entities/sessions/items_to_play.dart';
 
 class PlaybackService {
   // Singleton
@@ -31,6 +33,11 @@ class PlaybackService {
   final _eventTrackerService = EventTrackerService();
   PlaybackSessionQueue? _sessionQueue;
   PlaybackProgressMonitor? _progressMonitor;
+
+  ContentToPlay? get currentContentPlaying => _sessionQueue?.currentContentPlaying;
+  MediaToPlay? get currentItemPlaying => _sessionQueue?.currentItemPlaying;
+  Mix? get currentMix => _sessionQueue?.currentMix;
+  List<Mix>? get relatedMixes => _sessionQueue?.relatedMixes;
 
   final _notificationController =
       StreamController<PlaybackNotification>.broadcast();
@@ -84,9 +91,36 @@ class PlaybackService {
   /// This does two things:
   ///  * Broadcasts the notification to anybody that is listening on
   _handleNotification(PlaybackNotification notification) {
+    if (notification.type == PlaybackNotificationType.contentItemChanged ||
+    notification.type == PlaybackNotificationType.mixStarted) {
+      _updateNowPlaying();
+    }
     _notificationController.add(notification);
-    debugPrint("${notification.type} - ${notification.message}");
+    if (notification.type != PlaybackNotificationType.contentItemChanged ) {
+      debugPrint("${notification.type} - ${notification.message}");
+    }
   }
+
+  /// Update Now Playing
+  ///
+  /// Use this to update a timeline service, or????
+  void _updateNowPlaying() {
+    var mix = _sessionQueue!.currentMix;
+    var contentItem = _sessionQueue!.currentContentPlaying;
+    var content = contentItem?.content;
+    if (mix != null && content != null) {
+      var cn = content.name ?? '';
+      if (cn.isNotEmpty) {
+        cn += ' -by- ';
+      }
+      var pn = content.performerName;
+      if (pn != null && pn.isNotEmpty) {
+          cn += pn;
+      }
+      debugPrint('Playing ${mix.safeName}: $cn');
+    }
+  }
+
   /// Stops listening to the engine and releases the session queue.
   void dispose() {
     _progressMonitor?.dispose();
