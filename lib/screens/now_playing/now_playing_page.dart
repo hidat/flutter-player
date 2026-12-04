@@ -7,6 +7,7 @@ import 'package:flutter_player/services/playback_service.dart';
 import '../../entities/mix.dart';
 import '../../entities/sessions/content_to_play.dart';
 import '../../entities/sessions/items_to_play.dart';
+import '../common/app_nav_bar.dart';
 
 /// Shows what [PlaybackService] is currently playing: the mix, the show
 /// and host, and the details of the current content item.
@@ -62,8 +63,9 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
     final content = _playbackService.currentContentPlaying?.content;
 
     return CupertinoPageScaffold(
-      navigationBar: CupertinoNavigationBar(
-        middle: Text(mix?.safeName ?? 'Now Playing'),
+      navigationBar: appNavBar(
+        title: Text(mix?.safeName ?? 'Now Playing'),
+        current: AppSection.nowPlaying,
       ),
       child: SafeArea(
         child: SingleChildScrollView(

@@ -1,4 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import '../common/app_nav_bar.dart';
 import '../../entities/host.dart';
 import 'load_host_view.dart';
 
@@ -13,7 +14,7 @@ class const HostListPage(
       backgroundColor: CupertinoColors.systemBackground,
       child: CustomScrollView(
         slivers: [
-          CupertinoSliverNavigationBar(largeTitle: Text(title)),
+          appSliverNavBar(largeTitle: Text(title)),
           SliverList.separated(
             itemCount: items.length,
             itemBuilder: (BuildContext context, int index) {

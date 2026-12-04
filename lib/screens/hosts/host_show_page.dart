@@ -1,4 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import '../common/app_nav_bar.dart';
 import 'package:flutter_player/entities/host.dart';
 import 'package:flutter_player/screens/mix/mix_list_view.dart';
 
@@ -9,7 +10,7 @@ class const HostShowPage(final Host item, {super.key})
     return CupertinoPageScaffold(
       child: CustomScrollView(
         slivers: [
-          CupertinoSliverNavigationBar(largeTitle: Text(item.safeName)),
+          appSliverNavBar(largeTitle: Text(item.safeName)),
           SliverToBoxAdapter(
             child: Padding(
               padding: EdgeInsetsGeometry.fromSTEB(10, 4, 10, 10),

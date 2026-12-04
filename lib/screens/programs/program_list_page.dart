@@ -1,4 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import '../common/app_nav_bar.dart';
 import '../../entities/program.dart';
 import 'load_program_view.dart';
 
@@ -13,7 +14,7 @@ class const ProgramListPage(
       backgroundColor: CupertinoColors.systemBackground,
       child: CustomScrollView(
         slivers: [
-          CupertinoSliverNavigationBar(largeTitle: Text(title)),
+          appSliverNavBar(largeTitle: Text(title)),
           //SliverList.list(children: _buildListItems()),
           SliverList.separated(
             itemCount: items.length,

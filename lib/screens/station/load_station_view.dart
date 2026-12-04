@@ -1,4 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter_player/screens/common/app_nav_bar.dart';
 import 'package:flutter_player/services/station_service.dart';
 import 'package:flutter_player/screens/station/station_landing_page.dart';
 
@@ -24,8 +25,7 @@ class _LoadStationViewState extends State<LoadStationView> {
   @override
   Widget build(BuildContext context) {
     return CupertinoPageScaffold(
-      navigationBar: CupertinoNavigationBar(
-          middle: const Text('KEXP Extended Archive')),
+      navigationBar: appNavBar(title: const Text('KEXP Extended Archive')),
       child: Center(
         child: ListenableBuilder(
           listenable: viewModel,

@@ -49,6 +49,7 @@ screens -> services -> resources (managers) -> resources/api -> HTTP
 - **`resources/*_manager.dart`** holds one `ResourceEndpoint` subclass per API resource. `StationManager.defaultIncludes` is the `includes` query (`name[nested,nested]`) that decides which related collections the server returns, so new station data usually needs a change there as well as in `Station.loadFromJson`.
 - **`services/`** holds app-wide singletons (private `_internal()` constructor and a factory returning `_instance`). `SplixerConfig` hardcodes the API host, root path and station ID. `StationService` makes the one station request and exposes its collections through non-null getters.
 - **`screens/`** are grouped by domain. `LoadStationView` is the startup guard: it awaits `StationService().load()` before building the library, so screens below it read the service synchronously. Detail and list pages receive entities through their constructors and are pushed with `CupertinoPageRoute`. There is no router or state-management package, only `ChangeNotifier` and `ListenableBuilder`.
+- **Navigation bars:** every page gets its bar from `screens/common/app_nav_bar.dart`. Use `appNavBar()` for a `CupertinoPageScaffold.navigationBar` and `appSliverNavBar()` in a `CustomScrollView`, never `CupertinoNavigationBar` or `CupertinoSliverNavigationBar` directly. They add the app-wide Now Playing and Listener buttons. A page that is one of those passes `current: AppSection.…` so its own button is hidden.
 
 ## Entity conventions
 
@@ -69,7 +70,5 @@ The app uses `package:cupertino_ui/cupertino_ui.dart`, the decoupled successor t
 
 Remove entries here as they are fixed.
 
-- `Instance.loadFromJson` never populates `profile`, and `ListenerProfile.loadFromJson` never populates `listenerId`. `Instance.toJson` writes the profile under `_profile`, a guessed key.
-- `ListenerProfile.loadFromJson` casts `settings` as non-nullable, so it throws when `settings` is missing or null, including when it reads back a `toJson()` from a profile without settings.
 - `ApiEnvelope.firstItem()` calls `items!.first()` and throws whenever `data` is a list.
 - `ApiEnvelope.fromJson` throws when `version`, or `rows` within `counts`, is absent: in `as String ?? "1"` the cast runs before the fallback.

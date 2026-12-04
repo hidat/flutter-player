@@ -1,5 +1,6 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 
+import '../common/app_nav_bar.dart';
 import 'program_show_page.dart';
 import '../../services/station_service.dart';
 import '../../entities/program.dart';
@@ -22,24 +23,29 @@ class _LoadProgramViewState extends State<LoadProgramView> {
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: viewModel,
+      builder: (context, _) {
+        return switch ((
+        viewModel.isLoading,
+        viewModel.program,
+        viewModel.error,
+        )) {
+          (true, _, _) => _placeholder(const CupertinoActivityIndicator()),
+          (_, _, final Object e) => _placeholder(Text('Error: $e')),
+          (_, final program?, _) => ProgramShowPage(program),
+          _ => _placeholder(const Text('Something went wrong!')),
+        };
+      },
+    );
+  }
+
+  /// A page with the app's nav bar (titled from the route, with a back
+  /// button) around [child], for while the program loads or if it fails.
+  Widget _placeholder(Widget child) {
     return CupertinoPageScaffold(
-      child: Center(
-        child: ListenableBuilder(
-          listenable: viewModel,
-          builder: (context, _) {
-            return switch ((
-            viewModel.isLoading,
-            viewModel.program,
-            viewModel.error,
-            )) {
-              (true, _, _) => const CupertinoActivityIndicator(),
-              (_, _, final Object e) => Text('Error: $e'),
-              (_, final program?, _) => ProgramShowPage(program),
-              _ => const Text('Something went wrong!'),
-            };
-          },
-        ),
-      ),
+      navigationBar: appNavBar(),
+      child: Center(child: child),
     );
   }
 
