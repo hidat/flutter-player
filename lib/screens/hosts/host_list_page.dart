@@ -19,7 +19,7 @@ class const HostListPage(
             itemCount: items.length,
             itemBuilder: (BuildContext context, int index) {
               var item = items[index];
-              return CupertinoListTile(
+              return CupertinoListTile.notched(
                 leading: _buildLeading(item),
                 title: Text(item.name ?? "Missing Name"),
                 subtitle: item.tagLine?.isEmpty ?? true

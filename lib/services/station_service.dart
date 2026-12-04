@@ -149,6 +149,8 @@ class StationService {
 
   final _programsManager = _ProgramManager(SplixerConfig().api);
   final _hostsManager = _HostManager(SplixerConfig().api);
+  final _brandedTagsManager = _BrandedTagManager(SplixerConfig().api);
+  final _mixManager = _MixManager(SplixerConfig().api);
 
   /// Get a single program from the API
   Future<Program?> getProgram(String uid, String? includes) async {
@@ -162,6 +164,11 @@ class StationService {
     return _hostsManager.getOne(uid, queryParams: qp, includes: includes);
   }
 
+  Future<BrandedTag?> getBrandedTag(String uid, String? includes) async {
+    var qp = {'station_id': stationId};
+    return _brandedTagsManager.getOne(uid, queryParams: qp, includes: includes);
+  }
+
 }
 
 class _ProgramManager(ApiConfig apiConfig, {super.defaultIncludes = 'host'})
@@ -171,4 +178,12 @@ class _ProgramManager(ApiConfig apiConfig, {super.defaultIncludes = 'host'})
 
 class _HostManager(ApiConfig apiConfig) extends ResourceEndpoint<Host> {
   this : super(apiConfig, Host.new, 'hosts');
+}
+
+class _BrandedTagManager(ApiConfig apiConfig) extends ResourceEndpoint<BrandedTag> {
+  this : super(apiConfig, BrandedTag.new, 'branded_tags');
+}
+
+class _MixManager(ApiConfig apiConfig) extends ResourceEndpoint<Mix> {
+  this : super(apiConfig, Mix.new, 'mixes');
 }

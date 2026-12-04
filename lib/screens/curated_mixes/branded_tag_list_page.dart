@@ -1,0 +1,76 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter_player/entities/branded_tag.dart';
+import '../common/app_nav_bar.dart';
+import 'load_branded_tag_view.dart';
+
+class const BrandedTagListPage(
+  final List<BrandedTag> items, {
+  super.key,
+  final String title = "CuratedMixes",
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return CupertinoPageScaffold(
+      backgroundColor: CupertinoColors.systemBackground,
+      child: CustomScrollView(
+        slivers: [
+          appSliverNavBar(largeTitle: Text(title)),
+          SliverList.separated(
+            itemCount: items.length,
+            itemBuilder: (BuildContext context, int index) {
+              var item = items[index];
+              return CupertinoListTile.notched(
+                leading: _buildLeading(item),
+                title: Text(item.name ?? "Missing Name"),
+                subtitle: item.tagLine?.isEmpty ?? true
+                    ? null
+                    : Text(item.safeTagLine),
+                trailing: CupertinoListTileChevron(),
+                onTap: () => Navigator.of(context).push(
+                  CupertinoPageRoute(
+                      title: item.safeName,
+                      builder: (context) => LoadBrandedTagView(item.uid)
+                  )
+                )
+              );
+            },
+            separatorBuilder: (BuildContext context, int index) {
+              return Container(
+                height: 0.5, // Hairline thickness typical on iOS
+                margin: const EdgeInsetsDirectional.only(start: 20.0, end: 10.0),
+                color: CupertinoColors.separator.resolveFrom(context),
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// The host's image if it has one, otherwise the default icon.
+  /// The icon also shows while the image loads, and if it fails to load.
+  Widget _buildLeading(BrandedTag item) {
+    const fallback = Icon(CupertinoIcons.person, weight: 900, size: 24);
+    final imageUrl = item.imageUrl;
+    if (imageUrl == null || imageUrl.isEmpty) {
+      return fallback;
+    }
+    // Fill the tile's whole leading slot, cropping to a square.
+    return SizedBox.square(
+      dimension: 28,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(4),
+        child: Image.network(
+          imageUrl,
+          fit: BoxFit.cover,
+          frameBuilder: (context, child, frame, wasSynchronouslyLoaded) =>
+              wasSynchronouslyLoaded || frame != null
+              ? child
+              : const Center(child: fallback),
+          errorBuilder: (context, error, stackTrace) =>
+              const Center(child: fallback),
+        ),
+      ),
+    );
+  }
+}

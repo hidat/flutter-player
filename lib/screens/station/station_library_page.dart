@@ -1,7 +1,10 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter_player/screens/curated_mixes/branded_tag_list_page.dart';
+import '../genres/genre_mixes_page.dart';
 import '../hosts/host_list_page.dart';
 import '../programs/program_list_page.dart';
 import '../../services/station_service.dart';
+import '../recents/recent_mixes_page.dart';
 
 class StationLibraryPage extends StatelessWidget {
   StationLibraryPage({super.key});
@@ -34,6 +37,33 @@ class StationLibraryPage extends StatelessWidget {
               ),
             ),
           }
+        else if (browserPage == 'genres')
+            {
+              Navigator.of(context).push(
+                CupertinoPageRoute(
+                  title: 'Genres',
+                  builder: (context) => GenreMixesPage(station.genres),
+                ),
+              ),
+            }
+          else if (browserPage == 'recents')
+              {
+                Navigator.of(context).push(
+                  CupertinoPageRoute(
+                    title: 'Recents',
+                    builder: (context) => RecentMixesPage(station.recentMixes, title: 'Recent Shows On-Demand',),
+                  ),
+                ),
+              }
+            else if (browserPage == 'curated')
+                {
+                  Navigator.of(context).push(
+                    CupertinoPageRoute(
+                      title: 'Recents',
+                      builder: (context) => BrandedTagListPage(station.curatedMixes, title: 'Curated Mixes',),
+                    ),
+                  ),
+                }
         else
           {
             print(browserPage), // navigate to category page....

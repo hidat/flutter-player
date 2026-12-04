@@ -10,7 +10,7 @@ class const MixListView(final Mix item, {final canPlay = true, final String? eve
     extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return CupertinoListTile(
+    return CupertinoListTile.notched(
       leading: Icon(CupertinoIcons.music_note, weight: 900, size: 24),
       title: Text(item.safeName),
       subtitle: _tagLineWidget(),
