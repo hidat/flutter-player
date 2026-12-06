@@ -1,11 +1,11 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart';
 
-import '../../services/instance_service.dart';
+import '../../services/station_service.dart';
 import '../common/app_nav_bar.dart';
 
 /// Asks for the six digit one time code emailed to [email], and checks it
-/// with [InstanceService.verifyLink].
+/// with [StationService.verifyLink].
 ///
 /// Pops with `true` once the code is accepted. A rejected code leaves the
 /// listener here, with a message asking them to try again.
@@ -18,7 +18,7 @@ class const VerifyCodePage(final String email, {super.key})
 class _VerifyCodePageState extends State<VerifyCodePage> {
   static const _codeLength = 6;
 
-  final _instanceService = InstanceService();
+  final _stationService = StationService();
   final _codeController = TextEditingController();
   var _isVerifying = false;
   String? _error;
@@ -48,7 +48,7 @@ class _VerifyCodePageState extends State<VerifyCodePage> {
 
     var verified = false;
     try {
-      verified = await _instanceService.verifyLink(_codeController.text);
+      verified = await _stationService.verifyLink(_codeController.text);
     } catch (e) {
       debugPrint('Verifying link code failed: $e');
     }

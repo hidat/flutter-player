@@ -1,17 +1,21 @@
-import 'package:flutter_player/entities/branded_tag.dart';
-import 'package:flutter_player/entities/station.dart';
-import 'package:flutter_player/interfaces/splixer_types.dart';
-import 'package:flutter_player/resources/station_manager.dart';
-import 'package:flutter_player/services/instance_service.dart';
-import 'package:flutter_player/services/playback_service.dart';
-import 'package:flutter_player/services/splixer_config.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../entities/branded_tag.dart';
+import '../entities/sessions/listener_profile.dart';
+import '../entities/sessions/profile_settings.dart';
+import '../entities/station.dart';
 import '../entities/host.dart';
 import '../entities/mix.dart';
 import '../entities/program.dart';
+import '../entities/sessions/instance.dart';
+import '../entities/sessions/listener_item.dart';
+import '../interfaces/splixer_types.dart';
+import '../resources/instance_manager.dart';
+import '../resources/station_manager.dart';
 import '../resources/api/api_config.dart';
 import '../resources/api/resource_endpoint.dart';
+import 'playback_service.dart';
+import 'splixer_config.dart';
 
 /// Station Singleton Service
 ///
@@ -22,7 +26,9 @@ import '../resources/api/resource_endpoint.dart';
 class StationService {
   // Singleton Factory
   StationService._internal();
+
   static final StationService _singleton = StationService._internal();
+
   factory StationService() {
     return _singleton;
   }
@@ -30,9 +36,15 @@ class StationService {
   var _isLoaded = false;
   var _isLoading = false;
   final _stationId = SplixerConfig().stationId;
-  final _stationManager = StationManager(
-    SplixerConfig().api,
-  );
+  String? _instanceId;
+  String? _listenerId;
+  ListenerProfile? _profile;
+  ProfileSettings? _settings;
+  List<ListenerItem>? _listenerItems;
+
+  final _stationManager = StationManager(SplixerConfig().api);
+  final _instanceManager = InstanceManager(SplixerConfig().api);
+
   Station? _station;
   List<Host>? _defaultHosts;
   List<Program>? _defaultPrograms;
@@ -41,7 +53,8 @@ class StationService {
   List<Mix>? _featuredMixes;
   List<Mix>? _genres;
   List<BrandedTag>? _curatedMixes;
-  PlayerAutoPlayModes defaultAutoPlayMode = PlayerAutoPlayModes.nextBroadcast;   //@TODO: initialize
+  PlayerAutoPlayModes defaultAutoPlayMode =
+      PlayerAutoPlayModes.nextBroadcast; //@TODO: initialize
 
   /********* Safe Getters *****************************************************/
 
@@ -53,6 +66,16 @@ class StationService {
     throw StateError('Station service access before initialization');
   }
 
+  String? get instanceId => _instanceId;
+
+  String? get listenerId => _listenerId;
+
+  ListenerProfile? get listenerProfile => _profile;
+
+  List<ListenerItem>? get listenerItems => _listenerItems;
+
+  ProfileSettings? get listenerSettings => _settings;
+
   /// Returns all the station's hosts
   List<Host> get hosts {
     return _defaultHosts ?? [];
@@ -60,7 +83,7 @@ class StationService {
 
   List<Program> get defaultPrograms {
     return _defaultPrograms ?? [];
-}
+  }
 
   List<Mix> get defaultMixes {
     return _defaultMixes ?? [];
@@ -69,6 +92,7 @@ class StationService {
   List<Mix> get recentMixes {
     return _recentMixes ?? [];
   }
+
   List<Mix> get featuredMixes {
     return _featuredMixes ?? [];
   }
@@ -89,8 +113,8 @@ class StationService {
     return _station?.tagLine;
   }
 
-  Future<void> load() async {
-    if (! (_isLoaded || _isLoading)) {
+  Future<bool> load() async {
+    if (!(_isLoaded || _isLoading)) {
       _isLoading = true;
       try {
         // Lets try and pull instance/listener/session id's from local storage
@@ -111,28 +135,22 @@ class StationService {
           _curatedMixes = station.curatedMixes;
 
           // Load/create instance
-          var instanceService = InstanceService();
-          var instanceLoaded = false;
-          if (instanceId != null) {
-            print('Loading instance: $instanceId');
-            instanceLoaded = await instanceService.loadInstance(instanceId, listenerId: listenerId);
-          } else {
-            instanceLoaded = await instanceService.createInstance();
+          Instance? instance;
+          instance = await _instanceManager.fetchInstance(
+            _stationId,
+            instanceId,
+            listenerId: listenerId,
+          );
+          if (instance != null) {
+            await _loadInstance(instance);
           }
-          if (instanceLoaded) {
-            if (instanceService.instanceId != null && (instanceId == null || instanceId != instanceService.instanceId)) {
-              prefs.setString('instance_id', instanceService.instanceId!);
-              print('New instance: ${instanceService.instanceId}');
-            }
-            if (instanceService.listenerId != null && (listenerId == null || listenerId != instanceService.listenerId)) {
-              prefs.setString('listener_id', instanceService.listenerId!);
-            }
+          if (_station != null && _instanceId != null) {
+            // Need to set loaded before initializing the station service, as it access the station and instance services.
+            _isLoaded = true;
+            // Load session
+            var playbackService = PlaybackService();
+            await playbackService.load();
           }
-          // Need to set loaded before initializing the station service, as it access the station and instance services.
-          _isLoaded = true;
-          // Load session
-          var playbackService = PlaybackService();
-          await playbackService.load();
         }
       } catch (_) {
         // _isLoaded may already be set if the playback service failed, so
@@ -143,6 +161,81 @@ class StationService {
         _isLoading = false;
       }
     }
+    return _isLoaded;
+  }
+
+  /// Loads the given instance
+  /// Also saves instances/listener/settings to preferences if they are new/updated
+  Future<void> _loadInstance(Instance instance) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (_instanceId == null) {
+      _instanceId = instance.uid;
+      prefs.setString('instance_id', instance.uid);
+      print('New instance created: $_instanceId');
+    }
+    if ((_listenerId != null && instance.listenerId != null) ||
+        instance.listenerId != _listenerId) {
+      _listenerId = instance.listenerId;
+      prefs.setString('listener_id', _listenerId!);
+    }
+  }
+
+  /*********** Listeners ******************************************************/
+
+  /// Email Link
+  ///
+  /// Tells the API to send a one time code to the given email
+  Future<bool> emailLink(String email) async {
+    bool success = false;
+    var payload = InstanceApiPayload(_stationId);
+    payload.instanceId = _instanceId;
+    payload.email = email;
+    var newInstance = await _instanceManager.postOne(
+      payload.toJson(),
+      prePath: 'email_link',
+      includes: '',
+    );
+    if (newInstance != null) {
+      await _loadInstance(newInstance);
+      success = true;
+    }
+    return success;
+  }
+
+  Future<bool> verifyLink(String code) async {
+    bool success = false;
+    var payload = InstanceApiPayload(_stationId);
+    payload.instanceId = _instanceId;
+    payload.linkCode = code;
+    var newInstance = await _instanceManager.postOne(
+      payload.toJson(),
+      prePath: 'verify_link',
+    );
+    if (newInstance != null) {
+      if (newInstance.listenerId != null) {
+        await _loadInstance(newInstance);
+        //@TODO: Save new listener id
+        return true;
+      }
+    }
+    return success;
+  }
+
+  Future<bool> addListenerItem(ListenerItem item) async {
+    bool success = false;
+    var payload = InstanceApiPayload(_stationId);
+    payload.instanceId = _instanceId;
+    payload.listenerItem = item;
+    var newInstance = await _instanceManager.postOne(
+      payload.toJson(),
+      prePath: 'email_link',
+      includes: '',
+    );
+    if (newInstance != null) {
+      await _loadInstance(newInstance);
+      success = true;
+    }
+    return success;
   }
 
   /*********** Content Fetchers/Searching *************************************/
@@ -153,37 +246,55 @@ class StationService {
   final _mixManager = _MixManager(SplixerConfig().api);
 
   /// Get a single program from the API
-  Future<Program?> getProgram(String uid, String? includes) async {
+  Future<Program?> getProgram(String uid, String? includes) {
     var qp = {'station_id': stationId};
     return _programsManager.getOne(uid, queryParams: qp, includes: includes);
   }
 
   /// Get a single host from the API.
-  Future<Host?> getHost(String uid, String? includes) async {
+  Future<Host?> getHost(String uid, String? includes) {
     var qp = {'station_id': stationId};
     return _hostsManager.getOne(uid, queryParams: qp, includes: includes);
   }
 
-  Future<BrandedTag?> getBrandedTag(String uid, String? includes) async {
+  /// Get a single branded tag from the API
+  Future<BrandedTag?> getBrandedTag(String uid, String? includes) {
     var qp = {'station_id': stationId};
     return _brandedTagsManager.getOne(uid, queryParams: qp, includes: includes);
   }
 
+  /// Get a single host from the API.
+  Future<Mix?> getMix(String uid, String? includes) {
+    var qp = {'station_id': stationId};
+    return _mixManager.getOne(uid, queryParams: qp, includes: includes);
+  }
+
+/*
+  Future<List<Mix>> findMixes(Map<String, Object?> query, String? includes) async {
+    return _mixManager.getMany(query, includes: includes);
+  }*/
 }
 
-class _ProgramManager(ApiConfig apiConfig, {super.defaultIncludes = 'host'})
+/********** Resource Managers *************************************************/
+
+/// Programs Endpoint
+class _ProgramManager(ApiConfig apiConfig)
     extends ResourceEndpoint<Program> {
-  this : super(apiConfig, Program.new, 'programs');
+  this : super(apiConfig, Program.new, 'programs', defaultIncludes: 'host');
 }
 
+/// Hosts endpoint
 class _HostManager(ApiConfig apiConfig) extends ResourceEndpoint<Host> {
   this : super(apiConfig, Host.new, 'hosts');
 }
 
-class _BrandedTagManager(ApiConfig apiConfig) extends ResourceEndpoint<BrandedTag> {
+/// Branded Tags endpoint (needs API implementation...)
+class _BrandedTagManager(ApiConfig apiConfig)
+    extends ResourceEndpoint<BrandedTag> {
   this : super(apiConfig, BrandedTag.new, 'branded_tags');
 }
 
+/// Mixes endpoint
 class _MixManager(ApiConfig apiConfig) extends ResourceEndpoint<Mix> {
   this : super(apiConfig, Mix.new, 'mixes');
 }

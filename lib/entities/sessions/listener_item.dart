@@ -57,8 +57,9 @@ class ListenerItem(
     'item_attributes': itemAttributes,
     'count': count,
     'subscription_status': subscriptionStatus,
-    'review_status': reviewStatus,
-    'reviewed_on': reviewedOn?.toIso8601String(),
+    // future?
+    //'review_status': reviewStatus,
+    //'reviewed_on': reviewedOn?.toIso8601String(),
     //'created_at': createdAt?.toIso8601String(),
   };
 

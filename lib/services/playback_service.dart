@@ -5,7 +5,6 @@ import 'package:flutter_player/interfaces/event_tracker_interface.dart';
 import 'package:flutter_player/playback_engines/just_audio_engine.dart';
 import 'package:flutter_player/playback_engines/playback_types.dart';
 import 'package:flutter_player/services/event_tracker_service.dart';
-import 'package:flutter_player/services/instance_service.dart';
 import 'package:flutter_player/services/playback_progress_monitor.dart';
 import 'package:flutter_player/services/playback_session_queue.dart';
 import 'package:flutter_player/services/station_service.dart';
@@ -27,7 +26,6 @@ class PlaybackService {
   var _isLoaded = false;
   var _isLoading = false;
   final _stationService = StationService();
-  final _instanceService = InstanceService();
   final _playerEngine = JustAudioEngine();
   final _eventTrackerService = EventTrackerService();
   PlaybackSessionQueue? _sessionQueue;
@@ -46,10 +44,10 @@ class PlaybackService {
       _isLoaded = false;
       _isLoading = true;
       try {
-        if (_instanceService.instanceId != null) {
+        if (_stationService.instanceId != null) {
           var sessionQueue = PlaybackSessionQueue(
             _stationService.stationId,
-            _instanceService.instanceId!,
+            _stationService.instanceId!,
             _playerEngine,
             _eventTrackerService,
             _handleNotification,

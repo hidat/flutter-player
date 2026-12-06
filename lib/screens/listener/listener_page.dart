@@ -1,13 +1,13 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter_player/services/station_service.dart';
 
 import '../../entities/sessions/listener_profile.dart';
-import '../../services/instance_service.dart';
 import '../common/app_nav_bar.dart';
 import 'verify_code_page.dart';
 
 /// The listener's page.
 ///
-/// Shows the listener's name when [InstanceService.listenerProfile] is set.
+/// Shows the listener's name when [StationService.listenerProfile] is set.
 /// Otherwise asks for an email address, so the listener can save their
 /// stuff, or retrieve it from another device.
 class const ListenerPage({super.key}) extends StatefulWidget {
@@ -16,7 +16,7 @@ class const ListenerPage({super.key}) extends StatefulWidget {
 }
 
 class _ListenerPageState extends State<ListenerPage> {
-  final _instanceService = InstanceService();
+  final _stationService = StationService();
   final _emailController = TextEditingController();
   var _isSending = false;
   String? _error;
@@ -36,7 +36,7 @@ class _ListenerPageState extends State<ListenerPage> {
 
   @override
   Widget build(BuildContext context) {
-    final profile = _instanceService.listenerProfile;
+    final profile = _stationService.listenerProfile;
     return CupertinoPageScaffold(
       navigationBar: appNavBar(
         title: const Text('Listener'),
@@ -113,7 +113,7 @@ class _ListenerPageState extends State<ListenerPage> {
 
     var sent = false;
     try {
-      sent = await _instanceService.emailLink(email);
+      sent = await _stationService.emailLink(email);
     } catch (e) {
       debugPrint('Sending email link failed: $e');
     }
