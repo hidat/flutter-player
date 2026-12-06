@@ -120,8 +120,8 @@ class StationService {
         // Lets try and pull instance/listener/session id's from local storage
         // NOTE: In development, not preserved across restarts as the browser port changes!
         final prefs = await SharedPreferences.getInstance();
-        var instanceId = prefs.getString('instance_id');
-        var listenerId = prefs.getString('listener_id');
+        _instanceId = prefs.getString('instance_id');
+        _listenerId = prefs.getString('listener_id');
 
         final station = await _stationManager.getOne(_stationId);
         if (station != null) {
@@ -138,8 +138,8 @@ class StationService {
           Instance? instance;
           instance = await _instanceManager.fetchInstance(
             _stationId,
-            instanceId,
-            listenerId: listenerId,
+            _instanceId,
+            listenerId: _listenerId,
           );
           if (instance != null) {
             await _loadInstance(instance);
@@ -167,16 +167,34 @@ class StationService {
   /// Loads the given instance
   /// Also saves instances/listener/settings to preferences if they are new/updated
   Future<void> _loadInstance(Instance instance) async {
-    final prefs = await SharedPreferences.getInstance();
-    if (_instanceId == null) {
-      _instanceId = instance.uid;
-      prefs.setString('instance_id', instance.uid);
-      print('New instance created: $_instanceId');
+    var needToSaveInstance = (_instanceId == null);
+    var needToSaveListener =
+        (instance.listenerId != null &&
+        (_listenerId == null || instance.listenerId != _listenerId));
+
+    _instanceId = instance.uid;
+    _listenerId = instance.listenerId;
+    _listenerItems = instance.listenerItems;
+    if (instance.profile != null) {
+      _profile = instance.profile;
+      _settings = instance.profile!.settings;
     }
-    if ((_listenerId != null && instance.listenerId != null) ||
-        instance.listenerId != _listenerId) {
-      _listenerId = instance.listenerId;
-      prefs.setString('listener_id', _listenerId!);
+    if (needToSaveInstance || needToSaveListener) {
+      final prefs = await SharedPreferences.getInstance();
+      if (needToSaveInstance) {
+        prefs.setString('instance_id', instance.uid);
+        print('New instance created: $_instanceId');
+      }
+      if (needToSaveListener) {
+        _listenerId = instance.listenerId;
+        prefs.setString('listener_id', _listenerId!);
+        print('Listener saved: ${instance.listenerId!}');
+      }
+    } else {
+      print('Loaded instance: $_instanceId');
+      if (_listenerId != null) {
+        print('Loaded listener: $_listenerId');
+      }
     }
   }
 
@@ -269,7 +287,7 @@ class StationService {
     return _mixManager.getOne(uid, queryParams: qp, includes: includes);
   }
 
-/*
+  /*
   Future<List<Mix>> findMixes(Map<String, Object?> query, String? includes) async {
     return _mixManager.getMany(query, includes: includes);
   }*/
@@ -278,8 +296,7 @@ class StationService {
 /********** Resource Managers *************************************************/
 
 /// Programs Endpoint
-class _ProgramManager(ApiConfig apiConfig)
-    extends ResourceEndpoint<Program> {
+class _ProgramManager(ApiConfig apiConfig) extends ResourceEndpoint<Program> {
   this : super(apiConfig, Program.new, 'programs', defaultIncludes: 'host');
 }
 
