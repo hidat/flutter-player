@@ -1,6 +1,8 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+
 import '../../entities/branded_tag.dart';
 import '../common/app_nav_bar.dart';
+
 import 'package:flutter_player/screens/mix/mix_list_view.dart';
 
 class const BrandedTagShowPage(final BrandedTag item, {super.key})
@@ -53,12 +55,9 @@ class const BrandedTagShowPage(final BrandedTag item, {super.key})
     final iMixes = item.mixes;
     if (iMixes != null && iMixes.isNotEmpty) {
       for (var mix in iMixes) {
-        if (!mix.isBroadcastArchive) {
-          widgets.add(MixListView(mix));
-        }
+        widgets.add(MixListView(mix));
       }
     }
     return widgets;
   }
-
 }

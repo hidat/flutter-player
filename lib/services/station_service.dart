@@ -41,6 +41,7 @@ class StationService {
   ListenerProfile? _profile;
   ProfileSettings? _settings;
   List<ListenerItem>? _listenerItems;
+  List<Mix>? _recentlyPlayed;
 
   final _stationManager = StationManager(SplixerConfig().api);
   final _instanceManager = InstanceManager(SplixerConfig().api);
@@ -75,6 +76,9 @@ class StationService {
   List<ListenerItem>? get listenerItems => _listenerItems;
 
   ProfileSettings? get listenerSettings => _settings;
+
+  List<Mix>? get recentlyPlayed => _recentlyPlayed;
+
 
   /// Returns all the station's hosts
   List<Host> get hosts {
@@ -175,6 +179,7 @@ class StationService {
     _instanceId = instance.uid;
     _listenerId = instance.listenerId;
     _listenerItems = instance.listenerItems;
+    _recentlyPlayed = instance.recents;
     if (instance.profile != null) {
       _profile = instance.profile;
       _settings = instance.profile!.settings;
@@ -220,6 +225,9 @@ class StationService {
     return success;
   }
 
+  /// Verify Link
+  ///
+  /// Takes the OTP from the user and validates it with the API
   Future<bool> verifyLink(String code) async {
     bool success = false;
     var payload = InstanceApiPayload(_stationId);
@@ -239,6 +247,9 @@ class StationService {
     return success;
   }
 
+  /// Add Listener Item
+  ///
+  /// Adds a listener item to the current instance/listener
   Future<bool> addListenerItem(ListenerItem item) async {
     bool success = false;
     var payload = InstanceApiPayload(_stationId);
@@ -246,9 +257,26 @@ class StationService {
     payload.listenerItem = item;
     var newInstance = await _instanceManager.postOne(
       payload.toJson(),
-      prePath: 'email_link',
+      prePath: 'add_item',
       includes: '',
     );
+    if (newInstance != null) {
+      await _loadInstance(newInstance);
+      success = true;
+    }
+    return success;
+  }
+
+  /// Update Settings
+  ///
+  /// Updates the instance/listener settings
+  Future<bool> updateSettings(ProfileSettings item) async {
+    var success = false;
+    var payload = InstanceApiPayload(_stationId);
+    payload.instanceId = _instanceId;
+    payload.listenerId = _listenerId;
+    payload.settings = item;
+    var newInstance = await _instanceManager.postOne(payload.toJson(), prePath: 'settings', includes: '');
     if (newInstance != null) {
       await _loadInstance(newInstance);
       success = true;

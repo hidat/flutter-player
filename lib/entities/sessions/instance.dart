@@ -25,7 +25,7 @@ class Instance(super.uid, super.status, {
   @override
   Instance loadFromJson(Map<String, Object?> json) {
     listenerId = json['listener_id'] as String?;
-    listenerItems = ListenerItem.addListFromJson(json['_listener_items'] as List<dynamic>?);
+    listenerItems = ListenerItem.addListFromJson(json['_listenerItems'] as List<dynamic>?);
     recents = Mix.addListFromJson(json['_recents'] as List<dynamic>?);
     var rawProfile = json['_profile'] as Map<String, Object?>?;
     profile = rawProfile != null ? ListenerProfile.fromJson(rawProfile) : null;

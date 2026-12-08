@@ -18,7 +18,7 @@ class ListenerItem(
   var DateTime? createdAt,
 }) extends PlayerEntity {
   factory ListenerItem.fromJson(Map<String, Object?> json) {
-    var uid = json['uid'] as String?;
+    var uid = json['id'] as String?;
     var status = json['status'] as int?;
 
     if (uid != null) {

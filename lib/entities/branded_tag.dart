@@ -4,7 +4,8 @@ import 'mix.dart';
 class BrandedTag(
   super.uid,
   super.status, {
-  var String? shortCode,
+  var String? code,
+  var String? klass,
   var int priority = 100,
   var int duration = 0,
   var List<Mix>? mixes,
@@ -22,7 +23,15 @@ class BrandedTag(
 
   @override
   BrandedTag loadFromJson(Map<String, Object?> json) {
-    this.addBrandingFromJson(json);
+    addBrandingFromJson(json);
+    var jCode = json['code'] as String?;
+    if (jCode != null) {
+      code = jCode;
+    }
+    var jKlass = json['klass'] as String?;
+    if (jKlass != null) {
+      klass = jKlass;
+    }
     final jMixes = json['_mixes'] as List<dynamic>?;
     if (jMixes != null && jMixes.isNotEmpty) {
       mixes = Mix.addListFromJson(jMixes);
@@ -35,7 +44,6 @@ class BrandedTag(
     'uid': uid,
     'status': status,
     ...brandingToJson(),
-    'short_code': shortCode,
     'priority': priority,
     'duration': duration,
   };

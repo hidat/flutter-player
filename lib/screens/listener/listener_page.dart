@@ -2,14 +2,19 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_player/services/station_service.dart';
 
 import '../../entities/sessions/listener_profile.dart';
+import '../../entities/mix.dart';
+import '../../entities/sessions/listener_item.dart';
 import '../common/app_nav_bar.dart';
+import '../mix/mix_list_view.dart';
 import 'verify_code_page.dart';
 
 /// The listener's page.
 ///
-/// Shows the listener's name when [StationService.listenerProfile] is set.
-/// Otherwise asks for an email address, so the listener can save their
-/// stuff, or retrieve it from another device.
+/// When [StationService.listenerProfile] is set, shows tabs for the
+/// listener's profile, their favourites ([StationService.listenerItems]) and
+/// what they recently played ([StationService.recentlyPlayed]). Otherwise
+/// asks for an email address, so the listener can save their stuff, or
+/// retrieve it from another device.
 class const ListenerPage({super.key}) extends StatefulWidget {
   @override
   State<ListenerPage> createState() => _ListenerPageState();
@@ -20,6 +25,7 @@ class _ListenerPageState extends State<ListenerPage> {
   final _emailController = TextEditingController();
   var _isSending = false;
   String? _error;
+  var _tab = _ListenerTab.profile;
 
   @override
   void initState() {
@@ -43,13 +49,50 @@ class _ListenerPageState extends State<ListenerPage> {
         current: AppSection.listener,
       ),
       child: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: profile != null
-              ? _ListenerDetails(profile)
-              : _buildEmailForm(context),
-        ),
+        child: profile != null
+            ? _buildTabs(context, profile)
+            : SingleChildScrollView(
+                padding: const EdgeInsets.all(24),
+                child: _buildEmailForm(context),
+              ),
       ),
+    );
+  }
+
+  /// The loaded listener's Profile, Favourites and Recently Played tabs.
+  Widget _buildTabs(BuildContext context, ListenerProfile profile) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+          child: CupertinoSlidingSegmentedControl<_ListenerTab>(
+            groupValue: _tab,
+            onValueChanged: (tab) {
+              if (tab != null) setState(() => _tab = tab);
+            },
+            children: const {
+              _ListenerTab.profile: Text('Profile'),
+              _ListenerTab.favourites: Text('Favourites'),
+              _ListenerTab.recentlyPlayed: Text('Recently Played'),
+            },
+          ),
+        ),
+        Expanded(
+          child: switch (_tab) {
+            _ListenerTab.profile => SingleChildScrollView(
+              padding: const EdgeInsets.all(24),
+              child: _ListenerDetails(profile),
+            ),
+            _ListenerTab.favourites => _ListenerItemList(
+              _stationService.listenerItems ?? const [],
+            ),
+            _ListenerTab.recentlyPlayed => _RecentlyPlayedList(
+              _stationService.recentlyPlayed ?? const [],
+            ),
+          },
+        ),
+      ],
     );
   }
 
@@ -170,6 +213,82 @@ class const _ListenerDetails(final ListenerProfile profile)
             ),
           ),
       ],
+    );
+  }
+}
+
+/// The tabs shown once the listener is loaded.
+enum _ListenerTab { profile, favourites, recentlyPlayed }
+
+/// The listener's favourites.
+///
+/// A [ListenerItem] only references its resource, so this shows the item's
+/// `name` attribute when the API sends one, and its type otherwise.
+class const _ListenerItemList(final List<ListenerItem> items)
+    extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    if (items.isEmpty) {
+      return const _EmptyTab('No favourites yet.');
+    }
+    return ListView.separated(
+      itemCount: items.length,
+      itemBuilder: (context, index) {
+        final item = items[index];
+        final name = item.itemAttributes?['name'] as String?;
+        final type = item.itemKlass ?? item.resourceType;
+        return CupertinoListTile.notched(
+          leading: const Icon(CupertinoIcons.heart_fill, size: 24),
+          title: Text(name ?? type ?? 'Favourite'),
+          subtitle: name != null && type != null ? Text(type) : null,
+        );
+      },
+      separatorBuilder: (context, index) => const _Separator(),
+    );
+  }
+}
+
+/// The mixes the listener recently played. Tapping one plays it again.
+class const _RecentlyPlayedList(final List<Mix> mixes)
+    extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    if (mixes.isEmpty) {
+      return const _EmptyTab('Nothing played yet.');
+    }
+    return ListView.separated(
+      itemCount: mixes.length,
+      itemBuilder: (context, index) =>
+          MixListView(mixes[index], eventSource: 'listener_recently_played'),
+      separatorBuilder: (context, index) => const _Separator(),
+    );
+  }
+}
+
+/// A placeholder [message] for a tab with nothing to list.
+class const _EmptyTab(final String message) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Text(
+        message,
+        style: TextStyle(
+          fontSize: 15,
+          color: CupertinoColors.secondaryLabel.resolveFrom(context),
+        ),
+      ),
+    );
+  }
+}
+
+/// The hairline between list rows, as on [RecentMixesPage].
+class const _Separator() extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 0.5,
+      margin: const EdgeInsetsDirectional.only(start: 20.0, end: 10.0),
+      color: CupertinoColors.separator.resolveFrom(context),
     );
   }
 }
