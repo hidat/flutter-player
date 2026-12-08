@@ -213,11 +213,7 @@ class StationService {
     var payload = InstanceApiPayload(_stationId);
     payload.instanceId = _instanceId;
     payload.email = email;
-    var newInstance = await _instanceManager.postOne(
-      payload.toJson(),
-      prePath: 'email_link',
-      includes: '',
-    );
+    var newInstance = await _instanceManager.emailLink(payload);
     if (newInstance != null) {
       await _loadInstance(newInstance);
       success = true;
@@ -233,14 +229,10 @@ class StationService {
     var payload = InstanceApiPayload(_stationId);
     payload.instanceId = _instanceId;
     payload.linkCode = code;
-    var newInstance = await _instanceManager.postOne(
-      payload.toJson(),
-      prePath: 'verify_link',
-    );
+    var newInstance = await _instanceManager.verifyLink(payload);
     if (newInstance != null) {
       if (newInstance.listenerId != null) {
         await _loadInstance(newInstance);
-        //@TODO: Save new listener id
         return true;
       }
     }
@@ -255,11 +247,7 @@ class StationService {
     var payload = InstanceApiPayload(_stationId);
     payload.instanceId = _instanceId;
     payload.listenerItem = item;
-    var newInstance = await _instanceManager.postOne(
-      payload.toJson(),
-      prePath: 'add_item',
-      includes: '',
-    );
+    var newInstance = await _instanceManager.addListenerItem(payload);
     if (newInstance != null) {
       await _loadInstance(newInstance);
       success = true;
@@ -276,7 +264,7 @@ class StationService {
     payload.instanceId = _instanceId;
     payload.listenerId = _listenerId;
     payload.settings = item;
-    var newInstance = await _instanceManager.postOne(payload.toJson(), prePath: 'settings', includes: '');
+    var newInstance = await _instanceManager.updateSettings(payload);
     if (newInstance != null) {
       await _loadInstance(newInstance);
       success = true;
@@ -285,11 +273,7 @@ class StationService {
   }
 
   /*********** Content Fetchers/Searching *************************************/
-
-  final _programsManager = _ProgramManager(SplixerConfig().api);
-  final _hostsManager = _HostManager(SplixerConfig().api);
-  final _brandedTagsManager = _BrandedTagManager(SplixerConfig().api);
-  final _mixManager = _MixManager(SplixerConfig().api);
+  // TODO: Move to ContentSearcher????
 
   /// Get a single program from the API
   Future<Program?> getProgram(String uid, String? includes) {
@@ -319,6 +303,11 @@ class StationService {
   Future<List<Mix>> findMixes(Map<String, Object?> query, String? includes) async {
     return _mixManager.getMany(query, includes: includes);
   }*/
+
+  final _programsManager = _ProgramManager(SplixerConfig().api);
+  final _hostsManager = _HostManager(SplixerConfig().api);
+  final _brandedTagsManager = _BrandedTagManager(SplixerConfig().api);
+  final _mixManager = _MixManager(SplixerConfig().api);
 }
 
 /********** Resource Managers *************************************************/

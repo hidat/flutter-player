@@ -66,38 +66,23 @@ class InstanceManager(ApiConfig apiConfig) extends ResourceEndpoint<Instance> {
 
   /*********** Listeners ******************************************************/
 
-  Future<Instance?> emailLink(
-    String stationId,
-    String instanceId,
-    String email,
-  ) {
-    var payload = InstanceApiPayload(stationId);
-    payload.instanceId = instanceId;
-    payload.email = email;
+  /// Sends OTP to given email address
+  Future<Instance?> emailLink(InstanceApiPayload payload) {
     return postOne(payload.toJson(), prePath: 'email_link', includes: '');
   }
 
-  Future<Instance?> verifyLink(
-    String stationId,
-    String instanceId,
-    String code,
-  ) {
-    var payload = InstanceApiPayload(stationId);
-    payload.instanceId = instanceId;
-    payload.linkCode = code;
+  /// Takes the OTP from the user and validates it with the API
+  Future<Instance?> verifyLink(InstanceApiPayload payload) {
     return postOne(payload.toJson(), prePath: 'verify_link');
   }
 
-  Future<Instance?> addListenerItem(
-    String stationId,
-    String instanceId,
-    String? listenerId,
-    ListenerItem item,
-  ) {
-    var payload = InstanceApiPayload(stationId);
-    payload.instanceId = instanceId;
-    payload.listenerId = listenerId;
-    payload.listenerItem = item;
-    return postOne(payload.toJson(), prePath: 'email_link', includes: '');
+  /// Adds a listener item to the current instance/listener
+  Future<Instance?> addListenerItem(InstanceApiPayload payload) {
+    return postOne(payload.toJson(), prePath: 'add_item', includes: '');
   }
+
+  Future<Instance?> updateSettings(InstanceApiPayload payload) {
+    return postOne(payload.toJson(), prePath: 'settings', includes: '');
+  }
+
 }

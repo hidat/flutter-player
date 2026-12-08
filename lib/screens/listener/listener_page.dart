@@ -235,12 +235,17 @@ class const _ListenerItemList(final List<ListenerItem> items)
       itemCount: items.length,
       itemBuilder: (context, index) {
         final item = items[index];
-        final name = item.itemAttributes?['name'] as String?;
+        final name = item.resourceName;
+        final tagLine = item.resourceTagLine;
         final type = item.itemKlass ?? item.resourceType;
+        var icon = CupertinoIcons.heart_fill;
+        if (item.itemKlass == 'List') {
+          icon = CupertinoIcons.list_bullet;
+        }
         return CupertinoListTile.notched(
-          leading: const Icon(CupertinoIcons.heart_fill, size: 24),
+          leading: Icon(icon, size: 24),
           title: Text(name ?? type ?? 'Favourite'),
-          subtitle: name != null && type != null ? Text(type) : null,
+          subtitle: tagLine != null ? Text(tagLine) : null,
         );
       },
       separatorBuilder: (context, index) => const _Separator(),
