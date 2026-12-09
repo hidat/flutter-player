@@ -1,12 +1,15 @@
 import 'dart:async';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter_player/interfaces/splixer_resource_types.dart';
 import 'package:flutter_player/playback_engines/playback_types.dart';
 import 'package:flutter_player/services/playback_service.dart';
+import 'package:flutter_player/services/station_service.dart';
 
 import '../../entities/mix.dart';
 import '../../entities/sessions/content_to_play.dart';
 import '../../entities/sessions/items_to_play.dart';
+import '../../entities/sessions/listener_item.dart';
 import '../common/app_nav_bar.dart';
 
 /// Shows what [PlaybackService] is currently playing: the mix, the show
@@ -30,6 +33,9 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
   final _playbackService = PlaybackService();
   final _subscriptions = <StreamSubscription<Object>>[];
 
+  /// True while a [StationService.addListenerItem] request is in flight.
+  bool _addingListenerItem = false;
+
   @override
   void initState() {
     super.initState();
@@ -44,6 +50,19 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
 
   void _refresh() {
     if (mounted) setState(() {});
+  }
+
+  /// Saves what is playing as a [ListenerItem] on the listener's instance.
+  Future<void> _addListenerItem() async {
+    final content = _playbackService.currentContentPlaying;
+    if (content != null) {
+      setState(() => _addingListenerItem = true);
+      try {
+        await StationService().addListenerItem(content.uid, SplixerResourceTypes.playbackLog);
+      } finally {
+        if (mounted) setState(() => _addingListenerItem = false);
+      }
+    }
   }
 
   @override
@@ -86,6 +105,7 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
                   _playbackService.skipSegment(eventSource: 'now_playing');
                   _refresh();
                 },
+                onLike: _addingListenerItem ? null : _addListenerItem,
               ),
               const SizedBox(height: 16),
               if (content != null)
@@ -151,23 +171,34 @@ class const _CoverPlaceholder() extends StatelessWidget {
   }
 }
 
-/// Play/pause and skip buttons.
+/// Heart, play/pause and skip buttons.
 ///
 /// [showPlay] shows the play icon (playback is paused or failed to start)
-/// instead of pause. Skip is disabled when [canSkip] is false.
+/// instead of pause. Skip is disabled when [canSkip] is false, and the
+/// heart when [onLike] is null.
 class const _PlaybackControls({
   required final bool showPlay,
   required final bool canSkip,
   required final VoidCallback onTogglePlayback,
   required final VoidCallback onSkip,
+  required final VoidCallback? onLike,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        // Balances the skip button so play/pause stays centred.
-        const SizedBox(width: 56),
+        // Same size as the skip button so play/pause stays centred.
+        CupertinoButton(
+          padding: EdgeInsets.zero,
+          minimumSize: const Size(56, 56),
+          onPressed: onLike,
+          child: const Icon(
+            CupertinoIcons.heart,
+            size: 32,
+            semanticLabel: 'Add to my items',
+          ),
+        ),
         const SizedBox(width: 24),
         CupertinoButton(
           padding: EdgeInsets.zero,

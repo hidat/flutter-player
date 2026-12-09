@@ -63,21 +63,6 @@ class Program(
     return this;
   }
 
-  /// Excludes [mixes], as lists are not serialized.
-  @override
-  Map<String, Object?> toJson() => {
-    'uid': uid,
-    'status': status,
-    ...brandingToJson(),
-    'url_stub': urlStub,
-    'short_code': shortCode,
-    'klass': klass,
-    'display_host': displayHost,
-    'priority': priority,
-    'duration': duration,
-    //'_host': host?.toJson(),
-  };
-
   /// Parses and returns the list of programs from the JSON Hash
   static List<Program> addListFromJson(List<dynamic>? rawList) {
     List<Program> items = [];

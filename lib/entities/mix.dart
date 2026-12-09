@@ -74,29 +74,6 @@ class Mix(
     return this;
   }
 
-  @override
-  Map<String, Object?> toJson() => {
-    'uid': uid,
-    'status': status,
-    ...brandingToJson(),
-    'url_stub': urlStub,
-    'short_code': shortCode,
-    'steerable_tag_line': steerableTagLine,
-    'category_code': categoryCode,
-    'media_type': mediaType,
-    'host_name': hostName,
-    'source_type': sourceType,
-    'broadcasted_at': broadcastedAt?.toIso8601String(),
-    'display_host': displayHost,
-    'display_show': displayShow,
-    'has_playlist': hasPlaylist,
-    'priority': priority,
-    'duration': duration,
-    //'_program': program?.toJson(),
-    //'_host': host?.toJson(),
-    //'_show': show?.toJson(),
-  };
-
   /// Parses and returns the list of mixes from the JSON Hash
   static List<Mix> addListFromJson(List<dynamic>? rawList) {
     List<Mix> items = [];

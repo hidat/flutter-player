@@ -1,6 +1,5 @@
-import 'package:flutter_player/entities/banded_entity.dart';
-import 'package:flutter_player/entities/branded_tag.dart';
-import 'package:flutter_player/interfaces/splixer_resource_types.dart';
+import '../banded_entity.dart';
+import '../../interfaces/splixer_resource_types.dart';
 
 import '../../resources/api/resource.dart';
 import '../player_entity.dart';
@@ -95,20 +94,21 @@ class ListenerItem (super.uid,
   @override
   Map<String, Object?> toJson() =>
       {
-        'uid': uid,
-        'status': status,
-        'resource_type': resourceType,
-        'resource_uid': resourceUid,
-        'external_content_url': externalContentUrl,
-        'item_klass': itemKlass,
+        //'uid': uid,
+        //'status': status,
+        'resourceType': resourceType,
+        'resourceUid': resourceUid,
+        'itemKlass': itemKlass,
         'tags': tags,
-        'item_attributes': itemAttributes,
-        'count': count,
-        'subscription_status': subscriptionStatus,
+
         // future?
-        //'review_status': reviewStatus,
-        //'reviewed_on': reviewedOn?.toIso8601String(),
-        //'created_at': createdAt?.toIso8601String(),
+        //'externalContentUrl': externalContentUrl,
+        //'itemAttributes': itemAttributes,
+        //'count': count,
+        //'subscriptionStatus': subscriptionStatus,
+        //'reviewStatus': reviewStatus,
+        //'reviewedOn': reviewedOn?.toIso8601String(),
+        //'createdAt': createdAt?.toIso8601String(),
       };
 
   static List<ListenerItem> addListFromJson(List<dynamic>? rawList) {

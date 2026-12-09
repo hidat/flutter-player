@@ -1,5 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import '../common/app_nav_bar.dart';
+import '../common/listener_item_button.dart';
+import 'package:flutter_player/interfaces/splixer_resource_types.dart';
 import 'package:flutter_player/entities/host.dart';
 import 'package:flutter_player/screens/mix/mix_list_view.dart';
 
@@ -14,7 +16,18 @@ class const HostShowPage(final Host item, {super.key})
           SliverToBoxAdapter(
             child: Padding(
               padding: EdgeInsetsGeometry.fromSTEB(10, 4, 10, 10),
-              child: Column(children: _itemDetails()),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: _itemDetails(),
+                    ),
+                  ),
+                  ListenerItemButton(item.uid, SplixerResourceTypes.host),
+                ],
+              ),
             ),
           ),
           SliverList.list(

@@ -25,16 +25,19 @@ class Instance(super.uid, super.status, {
   @override
   Instance loadFromJson(Map<String, Object?> json) {
     listenerId = json['listener_id'] as String?;
-    listenerItems = ListenerItem.addListFromJson(json['_listenerItems'] as List<dynamic>?);
-    recents = Mix.addListFromJson(json['_recents'] as List<dynamic>?);
+    var jListenerItems = json['_listenerItems'] as List<dynamic>?;
+    if (jListenerItems != null && jListenerItems.isNotEmpty) {
+      listenerItems = ListenerItem.addListFromJson(jListenerItems);
+    }
+    var jRecents = json['_recents'] as List<dynamic>?;
+    if (jRecents != null && jRecents.isNotEmpty) {
+      recents = Mix.addListFromJson(jRecents);
+    }
     var rawProfile = json['_profile'] as Map<String, Object?>?;
-    profile = rawProfile != null ? ListenerProfile.fromJson(rawProfile) : null;
+    if (rawProfile != null) {
+      profile = ListenerProfile.fromJson(rawProfile);
+    }
     return this;
   }
 
-  /// Excludes [listenerItems] and [recents], as lists are not serialized.
-  @override
-  Map<String, Object?> toJson() => {
-    'uid': uid,
-  };
 }

@@ -242,8 +242,13 @@ class StationService {
   /// Add Listener Item
   ///
   /// Adds a listener item to the current instance/listener
-  Future<bool> addListenerItem(ListenerItem item) async {
+  Future<bool> addListenerItem(String uid, String resourceType, {itemKlass='Like', String? tags}) async {
     bool success = false;
+    ListenerItem item = ListenerItem('', 100);
+    item.resourceUid = uid;
+    item.resourceType = resourceType;
+    item.itemKlass = itemKlass;
+    item.tags = tags;
     var payload = InstanceApiPayload(_stationId);
     payload.instanceId = _instanceId;
     payload.listenerItem = item;

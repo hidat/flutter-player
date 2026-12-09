@@ -44,17 +44,6 @@ class Host(
       return this;
   }
 
-  /// Excludes [mixes], as lists are not serialized.
-  @override
-  Map<String, Object?> toJson() => {
-    'uid': uid,
-    'status': status,
-    ...brandingToJson(),
-    'air_name': airName,
-    'priority': priority,
-    'duration': duration,
-  };
-
   /// Parses and returns the list of hosts from the JSON Hash
   static List<Host> addListFromJson(List<dynamic>? rawList) {
     List<Host> items = [];
