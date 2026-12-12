@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_player/interfaces/event_tracker_interface.dart';
-import 'package:flutter_player/playback_engines/playback_engine.dart';
-import 'package:flutter_player/playback_engines/playback_queue.dart';
-import 'package:flutter_player/playback_engines/playback_types.dart';
+import 'package:flutter_player/playback/playback_engine.dart';
+import 'package:flutter_player/playback/playback_queue.dart';
+import 'package:flutter_player/playback/playback_types.dart';
 import 'package:flutter_player/services/splixer_config.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

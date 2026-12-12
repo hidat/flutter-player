@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter_player/playback_engines/playback_engine.dart';
-import 'package:flutter_player/playback_engines/playback_types.dart';
+import 'playback_engine.dart';
+import 'playback_types.dart';
 import 'package:just_audio/just_audio.dart';
 
 /// A [PlaybackEngineBase] backed by a `just_audio` [AudioPlayer].

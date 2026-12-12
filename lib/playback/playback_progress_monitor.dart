@@ -4,9 +4,9 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_player/entities/sessions/content_to_play.dart';
 import 'package:flutter_player/entities/sessions/items_to_play.dart';
-import 'package:flutter_player/playback_engines/playback_engine.dart';
-import 'package:flutter_player/playback_engines/playback_types.dart';
-import 'package:flutter_player/services/playback_session_queue.dart';
+import 'package:flutter_player/playback/playback_engine.dart';
+import 'package:flutter_player/playback/playback_types.dart';
+import 'package:flutter_player/playback/playback_session_queue.dart';
 
 /// Playback Progress Monitor
 ///

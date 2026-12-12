@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_player/interfaces/splixer_resource_types.dart';
-import 'package:flutter_player/playback_engines/playback_types.dart';
+import 'package:flutter_player/playback/playback_types.dart';
 import 'package:flutter_player/services/playback_service.dart';
 import 'package:flutter_player/services/station_service.dart';
 

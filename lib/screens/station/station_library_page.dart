@@ -60,7 +60,7 @@ class StationLibraryPage extends StatelessWidget {
                   Navigator.of(context).push(
                     CupertinoPageRoute(
                       title: 'Recents',
-                      builder: (context) => BrandedTagListPage(station.curatedMixes, title: 'Curated Mixes',),
+                      builder: (context) => BrandedTagListPage(station.brandedTags, title: 'Curated Mixes',),
                     ),
                   ),
                 }
@@ -127,7 +127,7 @@ class _ContentCategoriesView extends StatelessWidget {
                   leading: Icon(CupertinoIcons.tag, weight: 900, size: 24),
                   title: Text('Curated Mixes'),
                   trailing: _buildTrailing(
-                    station.curatedMixes.length,
+                    station.brandedTags.length,
                     context,
                   ),
                   onTap: () => onCategorySelected('curated'),

@@ -2,11 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_player/interfaces/event_tracker_interface.dart';
-import 'package:flutter_player/playback_engines/just_audio_engine.dart';
-import 'package:flutter_player/playback_engines/playback_types.dart';
+import 'package:flutter_player/playback/just_audio_engine.dart';
+import 'package:flutter_player/playback/playback_types.dart';
 import 'package:flutter_player/services/event_tracker_service.dart';
-import 'package:flutter_player/services/playback_progress_monitor.dart';
-import 'package:flutter_player/services/playback_session_queue.dart';
+import 'package:flutter_player/playback/playback_progress_monitor.dart';
+import 'package:flutter_player/playback/playback_session_queue.dart';
 import 'package:flutter_player/services/station_service.dart';
 
 import '../entities/mix.dart';

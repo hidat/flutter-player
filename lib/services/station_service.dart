@@ -11,7 +11,6 @@ import '../entities/sessions/instance.dart';
 import '../entities/sessions/listener_item.dart';
 import '../interfaces/splixer_types.dart';
 import '../resources/instance_manager.dart';
-import '../resources/station_manager.dart';
 import '../resources/api/api_config.dart';
 import '../resources/api/resource_endpoint.dart';
 import 'playback_service.dart';
@@ -43,7 +42,7 @@ class StationService {
   List<ListenerItem>? _listenerItems;
   List<Mix>? _recentlyPlayed;
 
-  final _stationManager = StationManager(SplixerConfig().api);
+  final _stationManager = _StationManager(SplixerConfig().api);
   final _instanceManager = InstanceManager(SplixerConfig().api);
 
   Station? _station;
@@ -53,7 +52,7 @@ class StationService {
   List<Mix>? _recentMixes;
   List<Mix>? _featuredMixes;
   List<Mix>? _genres;
-  List<BrandedTag>? _curatedMixes;
+  List<BrandedTag>? _brandedTags;
   PlayerAutoPlayModes defaultAutoPlayMode =
       PlayerAutoPlayModes.nextBroadcast; //@TODO: initialize
 
@@ -105,8 +104,8 @@ class StationService {
     return _genres ?? [];
   }
 
-  List<BrandedTag> get curatedMixes {
-    return _curatedMixes ?? [];
+  List<BrandedTag> get brandedTags {
+    return _brandedTags ?? [];
   }
 
   String get name {
@@ -136,7 +135,7 @@ class StationService {
           _featuredMixes = station.featuredMixes;
           _recentMixes = station.recentMixes;
           _genres = station.genres;
-          _curatedMixes = station.curatedMixes;
+          _brandedTags = station.curatedMixes;
 
           // Load/create instance
           Instance? instance;
@@ -336,4 +335,16 @@ class _BrandedTagManager(ApiConfig apiConfig)
 /// Mixes endpoint
 class _MixManager(ApiConfig apiConfig) extends ResourceEndpoint<Mix> {
   this : super(apiConfig, Mix.new, 'mixes');
+}
+
+// Think of this as the resource API Interface in Hui
+class _StationManager(ApiConfig apiConfig)
+    extends ResourceEndpoint<Station> {
+  this
+      : super(
+    apiConfig,
+    Station.new,
+    'stations',
+    defaultIncludes: 'hosts[default_mix],broadcast_programs[host,mix_count,last_show_mix,default_mix],genres[program],mix_categories,recent_mixes[program]',
+  );
 }
