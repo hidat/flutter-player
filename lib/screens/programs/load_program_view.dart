@@ -57,11 +57,11 @@ class _LoadProgramViewModel extends ChangeNotifier {
   Object? error;
 
   Future<Program?> fetch(String uid) async {
-    var programService = StationService();
+    var stationService = StationService();
     isLoading = true;
     notifyListeners();
     try {
-      program = await programService.getProgram(uid, 'host,mixes[program,default_mix]');
+      program = await stationService.contentManager.getProgram(uid, 'host,mixes[program,default_mix]');
       error = null;
     } catch (e) {
       error = e;

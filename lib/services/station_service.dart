@@ -1,3 +1,4 @@
+import 'package:flutter_player/resources/content_manager.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../entities/branded_tag.dart';
@@ -44,15 +45,12 @@ class StationService {
 
   final _stationManager = _StationManager(SplixerConfig().api);
   final _instanceManager = InstanceManager(SplixerConfig().api);
+  final _contentManager = ContentManager(
+    SplixerConfig().stationId,
+    SplixerConfig().api,
+  );
 
   Station? _station;
-  List<Host>? _defaultHosts;
-  List<Program>? _defaultPrograms;
-  List<Mix>? _defaultMixes;
-  List<Mix>? _recentMixes;
-  List<Mix>? _featuredMixes;
-  List<Mix>? _genres;
-  List<BrandedTag>? _brandedTags;
   PlayerAutoPlayModes defaultAutoPlayMode =
       PlayerAutoPlayModes.nextBroadcast; //@TODO: initialize
 
@@ -66,6 +64,8 @@ class StationService {
     throw StateError('Station service access before initialization');
   }
 
+  ContentManager get contentManager => _contentManager;
+
   String? get instanceId => _instanceId;
 
   String? get listenerId => _listenerId;
@@ -78,34 +78,33 @@ class StationService {
 
   List<Mix>? get recentlyPlayed => _recentlyPlayed;
 
-
   /// Returns all the station's hosts
   List<Host> get hosts {
-    return _defaultHosts ?? [];
+    return _contentManager.hosts;
   }
 
   List<Program> get defaultPrograms {
-    return _defaultPrograms ?? [];
+    return _contentManager.defaultPrograms;
   }
 
   List<Mix> get defaultMixes {
-    return _defaultMixes ?? [];
+    return _contentManager.defaultMixes;
   }
 
   List<Mix> get recentMixes {
-    return _recentMixes ?? [];
+    return _contentManager.recentMixes;
   }
 
   List<Mix> get featuredMixes {
-    return _featuredMixes ?? [];
+    return _contentManager.featuredMixes;
   }
 
   List<Mix> get genres {
-    return _genres ?? [];
+    return _contentManager.genres;
   }
 
   List<BrandedTag> get brandedTags {
-    return _brandedTags ?? [];
+    return _contentManager.brandedTags;
   }
 
   String get name {
@@ -129,13 +128,7 @@ class StationService {
         final station = await _stationManager.getOne(_stationId);
         if (station != null) {
           _station = station;
-          _defaultHosts = station.hosts;
-          _defaultPrograms = station.programs;
-          _defaultMixes = station.mixes;
-          _featuredMixes = station.featuredMixes;
-          _recentMixes = station.recentMixes;
-          _genres = station.genres;
-          _brandedTags = station.curatedMixes;
+          _contentManager.loadStation(station);
 
           // Load/create instance
           Instance? instance;
@@ -241,7 +234,12 @@ class StationService {
   /// Add Listener Item
   ///
   /// Adds a listener item to the current instance/listener
-  Future<bool> addListenerItem(String uid, String resourceType, {itemKlass='Like', String? tags}) async {
+  Future<bool> addListenerItem(
+    String uid,
+    String resourceType, {
+    itemKlass = 'Like',
+    String? tags,
+  }) async {
     bool success = false;
     ListenerItem item = ListenerItem('', 100);
     item.resourceUid = uid;
@@ -276,66 +274,9 @@ class StationService {
     return success;
   }
 
-  /*********** Content Fetchers/Searching *************************************/
-  // TODO: Move to ContentSearcher????
-
-  /// Get a single program from the API
-  Future<Program?> getProgram(String uid, String? includes) {
-    var qp = {'station_id': stationId};
-    return _programsManager.getOne(uid, queryParams: qp, includes: includes);
-  }
-
-  /// Get a single host from the API.
-  Future<Host?> getHost(String uid, String? includes) {
-    var qp = {'station_id': stationId};
-    return _hostsManager.getOne(uid, queryParams: qp, includes: includes);
-  }
-
-  /// Get a single branded tag from the API
-  Future<BrandedTag?> getBrandedTag(String uid, String? includes) {
-    var qp = {'station_id': stationId};
-    return _brandedTagsManager.getOne(uid, queryParams: qp, includes: includes);
-  }
-
-  /// Get a single host from the API.
-  Future<Mix?> getMix(String uid, String? includes) {
-    var qp = {'station_id': stationId};
-    return _mixManager.getOne(uid, queryParams: qp, includes: includes);
-  }
-
-  /*
-  Future<List<Mix>> findMixes(Map<String, Object?> query, String? includes) async {
-    return _mixManager.getMany(query, includes: includes);
-  }*/
-
-  final _programsManager = _ProgramManager(SplixerConfig().api);
-  final _hostsManager = _HostManager(SplixerConfig().api);
-  final _brandedTagsManager = _BrandedTagManager(SplixerConfig().api);
-  final _mixManager = _MixManager(SplixerConfig().api);
 }
 
 /********** Resource Managers *************************************************/
-
-/// Programs Endpoint
-class _ProgramManager(ApiConfig apiConfig) extends ResourceEndpoint<Program> {
-  this : super(apiConfig, Program.new, 'programs', defaultIncludes: 'host');
-}
-
-/// Hosts endpoint
-class _HostManager(ApiConfig apiConfig) extends ResourceEndpoint<Host> {
-  this : super(apiConfig, Host.new, 'hosts');
-}
-
-/// Branded Tags endpoint (needs API implementation...)
-class _BrandedTagManager(ApiConfig apiConfig)
-    extends ResourceEndpoint<BrandedTag> {
-  this : super(apiConfig, BrandedTag.new, 'branded_tags');
-}
-
-/// Mixes endpoint
-class _MixManager(ApiConfig apiConfig) extends ResourceEndpoint<Mix> {
-  this : super(apiConfig, Mix.new, 'mixes');
-}
 
 // Think of this as the resource API Interface in Hui
 class _StationManager(ApiConfig apiConfig)

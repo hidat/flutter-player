@@ -3,7 +3,6 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import '../../entities/branded_tag.dart';
 import '../common/app_nav_bar.dart';
 import '../../services/station_service.dart';
-import '../../entities/host.dart';
 import 'branded_tag_show_page.dart';
 
 /// A transient view that initializes and loads the host information from the StationService.
@@ -62,7 +61,7 @@ class _LoadBrandedTagViewModel extends ChangeNotifier {
     isLoading = true;
     notifyListeners();
     try {
-      host = await stationService.getBrandedTag(uid, 'mixes[program,host]');
+      host = await stationService.contentManager.getBrandedTag(uid, 'mixes[program,host]');
       error = null;
     } catch (e) {
       error = e;

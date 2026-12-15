@@ -61,7 +61,7 @@ class _LoadHostViewModel extends ChangeNotifier {
     isLoading = true;
     notifyListeners();
     try {
-      host = await stationService.getHost(uid, 'mixes[program,default_mix]');
+      host = await stationService.contentManager.getHost(uid, 'mixes[program,default_mix]');
       error = null;
     } catch (e) {
       error = e;
